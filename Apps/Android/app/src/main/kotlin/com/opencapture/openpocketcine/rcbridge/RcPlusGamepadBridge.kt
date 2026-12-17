@@ -61,6 +61,10 @@ class RcPlusGamepadBridge(private val model: AppModel) {
     private var recordArmedAt = 0L
     private var recordWaiter: Runnable? = null
 
+    /** 切回视频已重发次数与上一次发送时间（被相机 0xE4 拒绝后自动补发）。 */
+    private var recordRetries = 0
+    private var recordLastSendAt = 0L
+
     /** 动作映射表：与 OpenCine `GamepadOperatorMap` 保持一致。 */
     private val actionMap: Map<RcPlusButton, GamepadOperatorAction> = mapOf(
         RcPlusButton.RECORD to GamepadOperatorAction.RECORD,
@@ -188,6 +192,10 @@ class RcPlusGamepadBridge(private val model: AppModel) {
      *  - 正在录制 → 走现有录制启停（停止录制）；
      *  - 照片模式 → 先切回普通视频模式，轮询等落地为非照片模式后停在视频待机（不自动开录）；
      *  - 其他视频类模式 → 走现有录制启停（开始录制）。
+     *
+     * 照片刚拍完/刚切到照片后的短暂窗口内，相机可能对“离开照片模式”的第一发 SET 回 0xE4
+     * （状态回滚仍留在照片）。这里不抢发：相机 busy 时先等待；被拒后在等待窗口内按间隔自动补发，
+     * 对齐上游 UI 在 busy 时不提交切模式命令的做法，避免必须再手动按一次。
      */
     private fun handleRecord() {
         val status = model.session.status.value
@@ -197,27 +205,45 @@ class RcPlusGamepadBridge(private val model: AppModel) {
         }
         if (recordArmed) return
         recordArmed = true
-        model.setShootingMode(CameraCommands.SHOOT_VIDEO)
+        recordRetries = 0
+        recordLastSendAt = 0L
         val waiter = object : Runnable {
             override fun run() {
                 if (!recordArmed) return
                 val current = model.session.status.value
                 if (!CameraCommands.isPhotoMode(current.shootingMode)) {
-                    recordArmed = false
-                    recordWaiter = null
+                    finishRecordArmed()
                     return
                 }
-                if (SystemClock.elapsedRealtime() - recordArmedAt >= PHOTO_MODE_TIMEOUT_MS) {
-                    recordArmed = false
-                    recordWaiter = null
+                val now = SystemClock.elapsedRealtime()
+                if (now - recordArmedAt >= RECORD_MODE_TIMEOUT_MS) {
+                    finishRecordArmed()
                     return
                 }
-                handler.postDelayed(this, PHOTO_MODE_POLL_MS)
+                // 相机忙（刚拍完照/写卡）时先等，不抢发切模式命令。
+                if (model.session.controlBusy.value) {
+                    handler.postDelayed(this, RECORD_MODE_POLL_MS)
+                    return
+                }
+                val due = recordLastSendAt == 0L || now - recordLastSendAt >= RECORD_MODE_RETRY_INTERVAL_MS
+                if (recordRetries < RECORD_MODE_MAX_RETRY && due) {
+                    model.setShootingMode(CameraCommands.SHOOT_VIDEO)
+                    recordLastSendAt = now
+                    recordRetries++
+                }
+                handler.postDelayed(this, RECORD_MODE_POLL_MS)
             }
         }
         recordWaiter = waiter
         recordArmedAt = SystemClock.elapsedRealtime()
-        handler.postDelayed(waiter, PHOTO_MODE_POLL_MS)
+        handler.postDelayed(waiter, RECORD_MODE_POLL_MS)
+    }
+
+    private fun finishRecordArmed() {
+        recordArmed = false
+        recordWaiter = null
+        recordRetries = 0
+        recordLastSendAt = 0L
     }
 
     /** Pocket 4 / 4 Pro 照片模式 `0x17`，其余机型 `0x05`；与上游 `photoModeRaw` 一致。 */
@@ -236,6 +262,8 @@ class RcPlusGamepadBridge(private val model: AppModel) {
         recordWaiter?.let { handler.removeCallbacks(it) }
         recordWaiter = null
         recordArmed = false
+        recordRetries = 0
+        recordLastSendAt = 0L
     }
 
     /** 读取层停止/界面退到后台时调用，释放推杆、变焦与待发拍照/切模式状态。 */
@@ -310,5 +338,17 @@ class RcPlusGamepadBridge(private val model: AppModel) {
 
         /** 等待相机切到照片模式的超时；超时放弃本次抓拍。 */
         const val PHOTO_MODE_TIMEOUT_MS = 1500L
+
+        /** 切回视频模式后轮询间隔。 */
+        const val RECORD_MODE_POLL_MS = 100L
+
+        /** 切回视频模式总等待超时；超时放弃本次切回。 */
+        const val RECORD_MODE_TIMEOUT_MS = 2500L
+
+        /** 第一发被 0xE4 拒绝后，最多自动补发次数。 */
+        const val RECORD_MODE_MAX_RETRY = 2
+
+        /** 两次切视频 SET 之间的最小间隔，给相机写卡/退出照片模式留就绪窗口。 */
+        const val RECORD_MODE_RETRY_INTERVAL_MS = 400L
     }
 }
