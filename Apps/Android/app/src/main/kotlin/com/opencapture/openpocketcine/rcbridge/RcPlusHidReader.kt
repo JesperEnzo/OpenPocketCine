@@ -270,6 +270,15 @@ class RcPlusHidReader(
         if (wasFirst >= 0 && ((wasFirst xor first) and RECORD_BIT) != 0) {
             if ((first and RECORD_BIT) != 0) onButton?.invoke(RcPlusButton.RECORD)
         }
+        // 圆键 0x01 → 云台回中；返回 0x02 → UI 返回；拍照 0x08 → 快门（按模式分流）。
+        if (wasFirst >= 0) {
+            if (((wasFirst xor first) and ROUND_BIT) != 0 && (first and ROUND_BIT) != 0)
+                onButton?.invoke(RcPlusButton.RECENTER)
+            if (((wasFirst xor first) and BACK_BIT) != 0 && (first and BACK_BIT) != 0)
+                onButton?.invoke(RcPlusButton.BACK)
+            if (((wasFirst xor first) and PHOTO_BIT) != 0 && (first and PHOTO_BIT) != 0)
+                onButton?.invoke(RcPlusButton.PHOTO)
+        }
 
         // 五维方向 → 映射到已有动作（上下=ISO，左右=快门；中心=回中）。
         val fiveWay = intArrayOf(
@@ -285,7 +294,7 @@ class RcPlusHidReader(
             val now = (second and fiveWay[i]) != 0
             if (now && !was) onButton?.invoke(actions[i])
         }
-        // 拍照(0x08)、返回(0x02)、圆键(0x01) 暂不映射：App 动作表暂无对应项，留待扩展。
+        // 拍照(0x08)、返回(0x02)、圆键(0x01) 已接入：拍照复用快门通路，返回走 UI 回调，圆键回中。
     }
 
     // ---- 看门狗与重启 -------------------------------------------------------
@@ -328,6 +337,9 @@ class RcPlusHidReader(
         const val BUTTON_LAST = BUTTON_FIRST + 1              // 17
 
         const val RECORD_BIT = 0x04
+        const val ROUND_BIT = 0x01
+        const val BACK_BIT = 0x02
+        const val PHOTO_BIT = 0x08
         const val FIVE_UP = 0x01
         const val FIVE_DOWN = 0x02
         const val FIVE_LEFT = 0x04
