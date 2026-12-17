@@ -9,9 +9,10 @@ import com.opencapture.openpocketcine.AppModel
 /**
  * RC Plus 读取层 → 桥接器的装配点（切法 1，最小闭环）。
  *
- * 本阶段只接 **HID 一路**（USB `2CA3:1501`，约 400Hz，摇杆/波轮/五维/录制）；
- * 协议流（ARM、C1–C3、三段开关、返航、暂停）作为第二阶段再补，届时在此加第二个 `RcPlusReader`，
- * 轴取赢家、按键去重即可。
+ * 两路读取：
+ *  - **HID**（USB `2CA3:1501`，约 400Hz）：摇杆/波轮/五维/录制；
+ *  - **协议流**（DJI 私有 `com.dji.protocol`，cmd 6/174）：本轮取 C2 → DISP 清屏；
+ *    协议轴、ARM、三段开关、返航、暂停留待后续补。
  *
  * 线程：读取层回调统一 post 到主线程，会话层状态/命令都挂 Main 调度器。
  */
@@ -23,23 +24,33 @@ class RcPlusControllerCoordinator(
     private val bridge = RcPlusGamepadBridge(model)
 
     private var hidReader: RcPlusReader? = null
+    private var protocolReader: RcProtocolClient? = null
     private var lastButtonAt = mutableMapOf<RcPlusButton, Long>()
 
     /** 返回键回调：由 Activity 注入返回分发；不进相机会话。 */
     var onBack: (() -> Unit)? = null
 
     fun start() {
-        if (hidReader != null) return
-        hidReader = RcPlusHidReader(context).apply {
-            onInput = { state -> main.post { bridge.submitState(state) } }
-            onButton = { button -> main.post { dispatchButton(button) } }
-            start()
+        if (hidReader == null) {
+            hidReader = RcPlusHidReader(context).apply {
+                onInput = { state -> main.post { bridge.submitState(state) } }
+                onButton = { button -> main.post { dispatchButton(button) } }
+                start()
+            }
+        }
+        if (protocolReader == null) {
+            protocolReader = RcProtocolClient(context).apply {
+                onButton = { button -> main.post { dispatchButton(button) } }
+                start()
+            }
         }
     }
 
     fun stop() {
         hidReader?.stop()
         hidReader = null
+        protocolReader?.stop()
+        protocolReader = null
         lastButtonAt.clear()
         onBack = null
         main.post { bridge.releaseStick() }
