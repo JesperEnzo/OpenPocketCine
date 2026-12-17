@@ -56,16 +56,15 @@ android {
     ndkVersion = "28.2.13676358"
 
     // Ratchet, not a clean-up mandate: today's warnings are recorded in
-    // `lint-baseline.xml`, and anything new is an error. Burn entries out of
-    // the baseline as they get fixed; regenerate it with
+    // `lint-baseline.xml`, and anything new is an error. Burn entries out of the
+    // baseline as they get fixed; regenerate it with
     // `./gradlew :app:updateLintBaseline` only after a real fix, never to make
     // a new warning go away.
     lint {
         warningsAsErrors = true
         baseline = file("lint-baseline.xml")
-        // These fire when somebody else publishes a release, not when this
-        // repo changes — Dependabot owns them. A green CI must not depend on
-        // the day's version of the world.
+        // These fire when somebody else publishes a release, not when this repo changes
+        // — Dependabot owns them. A green CI must not depend on the day's version of the world.
         informational +=
             listOf(
                 "GradleDependency",
@@ -140,7 +139,7 @@ android {
 
     kotlin {
         compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JvmTarget.JVM_17)
         }
     }
 
@@ -148,6 +147,9 @@ android {
         getByName("main").resources.srcDir(stagedLegalResourcesDirectory)
         getByName("androidTest").kotlin.srcDir(
             gradle.includedBuild("opencine").projectDir.resolve("appkit-native/src/cacheOwnerProof/kotlin"))
+        // perf initWith(release) inherits the buildType but not the release sourceSet directory;
+        // pull in the release MonitorReview stub so main/MainActivity resolves it in perf builds.
+        getByName("perf").kotlin.srcDir("src/release/kotlin")
         getByName("main").jniLibs.directories.apply {
             clear()
             add(swiftCoreJniLibsRoot.get().asFile.absolutePath)
