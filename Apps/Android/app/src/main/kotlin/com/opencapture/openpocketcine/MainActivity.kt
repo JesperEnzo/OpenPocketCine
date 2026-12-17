@@ -92,7 +92,10 @@ open class MainActivity : ComponentActivity() {
         model = retainedMonitorRoot { createModel().also(AppModel::prepareStartup) }
         model.gimbalGamepad.ensureListening(this, model)
         remoteShutter = MonitorRemoteShutter(applicationContext, "OpenPocketCineRemoteShutter")
-        rcBridge = RcPlusControllerCoordinator(applicationContext, model).also { it.start() }
+        rcBridge = RcPlusControllerCoordinator(applicationContext, model).also {
+            it.onBack = { onBackPressedDispatcher.onBackPressed() }
+            it.start()
+        }
         launch.setContent(this) {
             OpenPocketCineTheme {
                 LaunchedEffect(model) { model.monitorReferenceStore.load() }
@@ -269,7 +272,7 @@ internal fun pairingWizard(
         "We read the camera's network over Bluetooth, then join its Wi-Fi for you.",
         "Exposure, LUTs and scopes go live as soon as the video link is up.",
     ),
-    approveLines = listOf("Look for an Approve / pairing prompt", "Tap it on that camera screen"),
+    approveLines = listOf("Look for an Approve / pairing prompt", "Tap it on the camera screen"),
     joinLines = listOf("Leave the camera on. It brings up its own Wi-Fi", "On 5.8 GHz that can take about a minute; we keep trying"),
     label = label,
     joinedNetwork = joinedNetwork,
