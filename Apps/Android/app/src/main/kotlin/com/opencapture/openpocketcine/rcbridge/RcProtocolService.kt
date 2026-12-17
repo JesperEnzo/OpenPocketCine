@@ -317,7 +317,7 @@ abstract class RcProtocolService : Service() {
             ((bytes[2].toInt() and 0xFF) shl 16) or
             ((bytes[3].toInt() and 0xFF) shl 24)
 
-        val hex = bytes.take(8).joinToString(" ") { "%02X".format(it) }
+        val hex = bytes.take(PACKET_LEN).joinToString(" ") { "%02X".format(it) }
         val sink = sink ?: return
         if (bitsKnown && bits == lastBits) {
             Log.i(TAG, "rc protocol: packet unchanged bits=0x${bits.toString(16)} [$hex]")

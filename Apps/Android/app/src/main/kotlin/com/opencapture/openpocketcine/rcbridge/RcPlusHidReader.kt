@@ -68,6 +68,7 @@ class RcPlusHidReader(
     private var lastFirstByte = -1
     private var lastSecondByte = -1
     private var buttonsKnown = false
+    private var lastFrameHex = ""
 
     override fun start() {
         if (wanted) return
@@ -228,6 +229,12 @@ class RcPlusHidReader(
     }
 
     private fun dispatchFrame(data: ByteArray, length: Int) {
+        // 采集调试：整帧原始 hex 变化时全量打出，定位肩键/滚轮等未解析输入。
+        val frameHex = data.take(min(length, REPORT_SIZE)).joinToString(" ") { "%02X".format(it) }
+        if (frameHex != lastFrameHex) {
+            lastFrameHex = frameHex
+            Log.i(TAG, "hid frame: $frameHex")
+        }
         val axes = FloatArray(AXIS_COUNT)
         for (i in 0 until AXIS_COUNT) {
             val raw = le16(data, AXIS_FIRST + i * 2)
