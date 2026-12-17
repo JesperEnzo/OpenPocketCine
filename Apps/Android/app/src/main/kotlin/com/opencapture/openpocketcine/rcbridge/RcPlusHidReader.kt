@@ -15,9 +15,8 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import kotlin.math.maxOf
+import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.minOf
 
 /**
  * HID 路径读取实现：直接打开 RC Plus 内置 "DJI Virtual Joystick"（VID:PID `2CA3:1501`），
@@ -168,7 +167,7 @@ class RcPlusHidReader(
             val endpoint = findInEndpoint(iface) ?: run {
                 Log.w(TAG, "接口上无 IN 端点"); return 0
             }
-            val size = maxOf(endpoint.maxPacketSize, REPORT_SIZE)
+            val size = max(endpoint.maxPacketSize, REPORT_SIZE)
             val fallback = ByteArray(size)
             val frame = ByteArray(size)
             var lastReportMs = System.currentTimeMillis()
@@ -296,14 +295,14 @@ class RcPlusHidReader(
         val handler = mainHandler
         if (reports > 0) restartDelayMs = RESTART_MIN_MS
         val delay = restartDelayMs
-        restartDelayMs = minOf(restartDelayMs * 2, RESTART_MAX_MS)
+        restartDelayMs = min(restartDelayMs * 2, RESTART_MAX_MS)
         val runnable = Runnable {
             if (!wanted) return@Runnable
             val usb = manager ?: return@Runnable
             bootReader(usb)
         }
         restartRunnable = runnable
-        handler.postDelayed(runnable, delay)
+        handler.postDelayed(runnable, delay.toLong())
     }
 
     private fun le16(data: ByteArray, offset: Int): Int =
