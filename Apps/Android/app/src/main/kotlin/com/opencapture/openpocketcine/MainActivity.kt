@@ -93,7 +93,7 @@ open class MainActivity : ComponentActivity() {
         model.gimbalGamepad.ensureListening(this, model)
         remoteShutter = MonitorRemoteShutter(applicationContext, "OpenPocketCineRemoteShutter")
         rcBridge = RcPlusControllerCoordinator(applicationContext, model).also {
-            it.onBack = { onBackPressedDispatcher.onBackPressed() }
+            it.onBack = { handleRcBack() }
             it.start()
         }
         launch.setContent(this) {
@@ -120,6 +120,24 @@ open class MainActivity : ComponentActivity() {
                     MonitorOperatorDeliveryChrome(delivery, PocketMediaShare, { MediaHTTP.playbackMIMEType(it.name) })
                 }
             }
+        }
+    }
+
+    /**
+     * RC Plus 返回键路由：不在根界面直接退 Activity。
+     *  - 弹窗 / 封面页 / 多视图 / 配对页 / 媒体浏览：交给 Compose 的 BackHandler 弹栈；
+     *  - 正在 Live 监看：退出 Live 回到相机主界面（与上游关闭 Live 按钮一致）；
+     *  - 根主界面：吞掉返回，不退出应用。
+     */
+    private fun handleRcBack() {
+        if (!::model.isInitialized) return
+        val m = model
+        when {
+            m.problemReportOpen || m.privacyOpen || m.shellState.cover != null ||
+                m.showsMultiview || m.pairing || m.session.browsingMedia ->
+                onBackPressedDispatcher.onBackPressed()
+            m.isLive -> m.disconnect()
+            else -> Unit
         }
     }
 
