@@ -84,6 +84,25 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/opc_media_file_paths" />
         </provider>
+
+        <!-- DJI 私有协议流按键通道：协议库只把 cmd(6,174) 的包发给 DJI 命名进程，四个进程名各声明
+             一个监听 Service，主进程侧先绑首选、6 秒无包再绑其余。 -->
+        <service
+            android:name=".rcbridge.RcProtocolServiceFly"
+            android:exported="false"
+            android:process="dji.go.v5" />
+        <service
+            android:name=".rcbridge.RcProtocolServiceAgras"
+            android:exported="false"
+            android:process="com.dji.agras" />
+        <service
+            android:name=".rcbridge.RcProtocolServiceAgrasX"
+            android:exported="false"
+            android:process="com.dji.agrasx" />
+        <service
+            android:name=".rcbridge.RcProtocolServiceIndustryPilot"
+            android:exported="false"
+            android:process="com.dji.industry.pilot" />
     </application>
 
 </manifest>
