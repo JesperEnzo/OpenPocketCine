@@ -39,9 +39,8 @@ import java.lang.reflect.Proxy
  * 2 = onFailure(ECode)。同进程直调 `onSuccess` 的情况也在代理调用里覆盖。
  *
  * ## 隐藏 API
- * 这些类不是公开 API，App 侧反射默认被过滤。先反射豁免 `Lcom/dji/protocol/`（嵌套反射绕过，
- * 直接查 `VMRuntime` 本身会被限制拒绝），不行再放宽 `L`。豁免失败时本类只记诊断日志——
- * dex/vdex 拷贝回退留作真机确认豁免不可行后再补。
+ * 这些类不是公开 API，App 侧反射默认被过滤。先反射豁免 `Lcom/dji/protocol/`，不行再放宽 `L`。
+ * 豁免失败时本类只记诊断日志——dex/vdex 拷贝回退留作真机确认豁免不可行后再补。
  */
 abstract class RcProtocolService : Service() {
 
@@ -171,22 +170,16 @@ abstract class RcProtocolService : Service() {
         }
     }
 
-    /** 一次豁免尝试；`VMRuntime` 经嵌套反射拿到，避免直接查隐藏方法被拒。 */
+    /** 一次豁免尝试；直接在 VMRuntime 上定位 getRuntime / setHiddenApiExemptions。 */
     private fun tryExempt(prefix: String): Boolean {
         return try {
-            val forName = Class::class.java.getDeclaredMethod("forName", String::class.java)
-            val getDeclaredMethod = Class::class.java.getDeclaredMethod(
-                "getDeclaredMethod", String::class.java, Array<Any>::class.java)
-
-            val runtime = forName.invoke(null, "dalvik.system.VMRuntime") as Class<*>?
-                ?: return false
-            val getRuntimeMethod = getDeclaredMethod.invoke(
-                runtime, "getRuntime", emptyArray<Class<*>>()) as Method
-            val instance = getRuntimeMethod.invoke(null)
-            val exemptMethod = getDeclaredMethod.invoke(
-                runtime, "setHiddenApiExemptions",
-                arrayOf<Class<*>>(Array<String>::class.java)) as Method
-            exemptMethod.invoke(instance, arrayOf<Any?>(arrayOf(prefix)))
+            val runtime = Class.forName("dalvik.system.VMRuntime")
+            val getRuntime = runtime.getDeclaredMethod("getRuntime")
+            val instance = getRuntime.invoke(null)
+            val exempt = runtime.getDeclaredMethod(
+                "setHiddenApiExemptions", Array<String>::class.java)
+            exempt.isAccessible = true
+            exempt.invoke(instance, arrayOf(prefix))
             Log.i(TAG, "rc protocol: hidden API exempted ($prefix)")
             true
         } catch (t: Throwable) {
