@@ -294,6 +294,15 @@ class RcPlusHidReader(
             val now = (second and fiveWay[i]) != 0
             if (now && !was) onButton?.invoke(actions[i])
         }
+        // 未解码位诊断：byte16 高 4 位、byte17 高 3 位不在已解码按键内。C1–C3、三段开关等
+        // 按压时若这些位发生翻转，边沿输出 hex 到 logcat，供复核一代 rm700 是否走 HID 报告。
+        val unknownFirst = first and UNDECODED_FIRST
+        val unknownSecond = second and UNDECODED_SECOND
+        val wasUnknownFirst = if (wasFirst >= 0) wasFirst and UNDECODED_FIRST else -1
+        val wasUnknownSecond = if (wasSecond >= 0) wasSecond and UNDECODED_SECOND else -1
+        if (unknownFirst != wasUnknownFirst || unknownSecond != wasUnknownSecond) {
+            Log.w(TAG, "未解码按键位变化 byte16=0x%02X byte17=0x%02X".format(first, second))
+        }
         // 拍照(0x08)、返回(0x02)、圆键(0x01) 已接入：拍照复用快门通路，返回走 UI 回调，圆键回中。
     }
 
@@ -345,6 +354,10 @@ class RcPlusHidReader(
         const val FIVE_LEFT = 0x04
         const val FIVE_RIGHT = 0x08
         const val FIVE_CENTRE = 0x10
+
+        /** 未解码按键位掩码：byte16 高 4 位、byte17 高 3 位（C1–C3/三段开关等诊断位）。 */
+        const val UNDECODED_FIRST = 0xF0
+        const val UNDECODED_SECOND = 0x60
 
         const val SILENT_LIMIT = 4000L
         const val STARTUP_GRACE_MS = 1000L
