@@ -43,4 +43,5 @@ enum class RcPlusButton {
     SHUTTER_CLOSE, // 快门关 -1          → GamepadOperatorAction.SHUTTER_CLOSE
     PHOTO,         // 拍照键（非照片模式先切照片模式再抓拍；录制中忽略）→ Bridge.handlePhoto()
     BACK,          // 返回键（UI 导航，不进会话）→ Coordinator.onBack
+    DISP,          // C2 预留：清屏/还原切换（协议流阶段接入；当前 HID 报告不含 C1–C3）
 }

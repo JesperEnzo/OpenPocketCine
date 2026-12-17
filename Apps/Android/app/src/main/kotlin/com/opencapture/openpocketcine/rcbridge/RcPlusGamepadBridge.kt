@@ -55,6 +55,11 @@ class RcPlusGamepadBridge(private val model: AppModel) {
     private var photoArmedAt = 0L
     private var photoWaiter: Runnable? = null
 
+    /** 是否已发起“照片模式切回视频待机”，等待期间忽略重复录像键。 */
+    private var recordArmed = false
+    private var recordArmedAt = 0L
+    private var recordWaiter: Runnable? = null
+
     /** 动作映射表：与 OpenCine `GamepadOperatorMap` 保持一致。 */
     private val actionMap: Map<RcPlusButton, GamepadOperatorAction> = mapOf(
         RcPlusButton.RECORD to GamepadOperatorAction.RECORD,
@@ -93,8 +98,10 @@ class RcPlusGamepadBridge(private val model: AppModel) {
             }
         } else {
             stickActive = true
-            // AppModel 内部已带 sensitivity 与镜像补偿；这里只传归一化轴。
-            model.updateGimbalPadStick(state.pan, state.tilt)
+            // 桥内加速倍率：先对归一化轴提速并夹到 ±1，灵敏度/曲线仍走 App 设置。
+            val pan = (state.pan * STICK_SPEED_SCALE).coerceIn(-1f, 1f)
+            val tilt = (state.tilt * STICK_SPEED_SCALE).coerceIn(-1f, 1f)
+            model.updateGimbalPadStick(pan, tilt)
         }
 
         // 右波轮 → 连续变焦轴（正 = 推近；若真机方向相反，把下一行取反即可）。
@@ -123,6 +130,10 @@ class RcPlusGamepadBridge(private val model: AppModel) {
         when (button) {
             // 拍照键：录制中忽略；非照片模式先切到照片模式，等落地后再抓拍。拍完留在照片模式。
             RcPlusButton.PHOTO -> handlePhoto()
+            // 录像键：照片模式先切回视频待机（不自动开录）；其余模式走现有录制启停。
+            RcPlusButton.RECORD -> handleRecord()
+            // DISP（C2 预留）：清屏/还原切换；当前 HID 报告不含 C2，协议流阶段接入。
+            RcPlusButton.DISP -> model.toggleDisplayMode()
             // 返回键是纯 UI 导航，桥接层不处理。
             RcPlusButton.BACK -> Unit
             else -> actionMap[button]?.let { action -> model.handleGamepadAction(action) }
@@ -169,6 +180,43 @@ class RcPlusGamepadBridge(private val model: AppModel) {
         handler.postDelayed(waiter, PHOTO_MODE_POLL_MS)
     }
 
+    /**
+     * 录像键通路：
+     *  - 正在录制 → 走现有录制启停（停止录制）；
+     *  - 照片模式 → 先切回普通视频模式，轮询等落地为非照片模式后停在视频待机（不自动开录）；
+     *  - 其他视频类模式 → 走现有录制启停（开始录制）。
+     */
+    private fun handleRecord() {
+        val status = model.session.status.value
+        if (status.isRecording || !CameraCommands.isPhotoMode(status.shootingMode)) {
+            actionMap[RcPlusButton.RECORD]?.let { model.handleGamepadAction(it) }
+            return
+        }
+        if (recordArmed) return
+        recordArmed = true
+        model.setShootingMode(CameraCommands.SHOOT_VIDEO)
+        val waiter = object : Runnable {
+            override fun run() {
+                if (!recordArmed) return
+                val current = model.session.status.value
+                if (!CameraCommands.isPhotoMode(current.shootingMode)) {
+                    recordArmed = false
+                    recordWaiter = null
+                    return
+                }
+                if (SystemClock.elapsedRealtime() - recordArmedAt >= PHOTO_MODE_TIMEOUT_MS) {
+                    recordArmed = false
+                    recordWaiter = null
+                    return
+                }
+                handler.postDelayed(this, PHOTO_MODE_POLL_MS)
+            }
+        }
+        recordWaiter = waiter
+        recordArmedAt = SystemClock.elapsedRealtime()
+        handler.postDelayed(waiter, PHOTO_MODE_POLL_MS)
+    }
+
     /** Pocket 4 / 4 Pro 照片模式 `0x17`，其余机型 `0x05`；与上游 `photoModeRaw` 一致。 */
     private fun photoModeRaw(cameraName: String?): Int {
         val n = cameraName.orEmpty().lowercase().replace(" ", "")
@@ -181,7 +229,13 @@ class RcPlusGamepadBridge(private val model: AppModel) {
         photoArmed = false
     }
 
-    /** 读取层停止/界面退到后台时调用，释放推杆、变焦与待发拍照状态。 */
+    private fun cancelRecordPending() {
+        recordWaiter?.let { handler.removeCallbacks(it) }
+        recordWaiter = null
+        recordArmed = false
+    }
+
+    /** 读取层停止/界面退到后台时调用，释放推杆、变焦与待发拍照/切模式状态。 */
     fun releaseStick() {
         if (stickActive) {
             stickActive = false
@@ -189,6 +243,7 @@ class RcPlusGamepadBridge(private val model: AppModel) {
         }
         releaseZoom()
         cancelPhotoPending()
+        cancelRecordPending()
     }
 
     // ---- 变焦泵实现 -----------------------------------------------------------
@@ -243,6 +298,9 @@ class RcPlusGamepadBridge(private val model: AppModel) {
 
         /** 变焦速度系数：1.0 = 上游手柄满速；0.5 = 减半。 */
         const val ZOOM_SPEED_SCALE = 0.5f
+
+        /** 摇杆桥内加速倍率：1.0 = 原速；叠加 App 设置灵敏度/曲线，夹到 ±1。 */
+        const val STICK_SPEED_SCALE = 1.25f
 
         /** 切照片模式后轮询间隔。 */
         const val PHOTO_MODE_POLL_MS = 100L
