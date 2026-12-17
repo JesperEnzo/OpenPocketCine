@@ -36,7 +36,7 @@ import java.lang.reflect.Proxy
  * ```
  * 代理拦截 `onSuccess(Pack)` 直调（同进程）；`asBinder()` 回传 [listenerBinder]。Service 跑在
  * 独立 DJI 命名进程、与主进程跨进程，协议 manager 把该 binder 包成 AIDL 代理并在上面 transact，
- * 包以 parceled `Pack` 到达 [listenerBinder.onTransact]——事务 1 = onSuccess(Pack)，2 = onFailure。
+ * 包以 parceled `Pack` 到达 [ProtocolBinder.onTransact]——事务 1 = onSuccess(Pack)，2 = onFailure。
  *
  * ## 隐藏 API
  * 这些类不是公开 API，App 侧反射默认被过滤。先反射豁免 `Lcom/dji/protocol/`，不行再放宽 `L`。
@@ -68,28 +68,19 @@ abstract class RcProtocolService : Service() {
         }
 
     /**
-     * 代理 asBinder 回传的 binder。协议 manager 跨进程在它上面 transact，包必须在这里的
-     * [onTransact] 里解 parcel（事务 1 = onSuccess(Pack)）；同进程直调 `onSuccess` 由代理覆盖。
+     * 代理 asBinder 回传的 binder（Java 子类 [ProtocolBinder] 承载 onTransact）。协议 manager
+     * 跨进程在它上面 transact，包在 [ProtocolBinder.onTransact] 解 parcel 后回调到这里；
+     * 同进程直调 `onSuccess` 由代理覆盖。
      */
-    private val listenerBinder: Binder = object : Binder() {
-        override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
-            when (code) {
-                TX_ON_SUCCESS -> {
-                    data.enforceInterface(DESCRIPTOR)
-                    val present = data.readInt() != 0
-                    Log.i(TAG, "rc protocol: onSuccess transact, pack present=$present")
-                    if (present) readPack(data)
-                    return true
-                }
-                TX_ON_FAILURE -> {
-                    data.enforceInterface(DESCRIPTOR)
-                    Log.w(TAG, "rc protocol: the manager reported a failure")
-                    return true
-                }
-            }
-            return super.onTransact(code, data, reply, flags)
+    private val listenerBinder: Binder = ProtocolBinder(object : ProtocolBinder.OnTransact {
+        override fun onSuccess(data: Parcel, present: Boolean) {
+            Log.i(TAG, "rc protocol: onSuccess transact, pack present=$present")
+            if (present) readPack(data)
         }
-    }
+        override fun onFailure() {
+            Log.w(TAG, "rc protocol: the manager reported a failure")
+        }
+    })
 
     override fun onCreate() {
         super.onCreate()
@@ -378,10 +369,6 @@ abstract class RcProtocolService : Service() {
         private const val CLASS_RULE_BUILDER = "com.dji.protocol.PackRule\$Builder"
         private const val CLASS_LISTENER = "com.dji.protocol.IPackListener"
         private const val CLASS_PACK = "com.dji.protocol.Pack"
-
-        private const val DESCRIPTOR = "com.dji.protocol.IPackListener"
-        private const val TX_ON_SUCCESS = 1
-        private const val TX_ON_FAILURE = 2
 
         /** C2 自定义键位（bit19）；C1=18、C3=20。 */
         const val BIT_C2 = 1 shl 19
