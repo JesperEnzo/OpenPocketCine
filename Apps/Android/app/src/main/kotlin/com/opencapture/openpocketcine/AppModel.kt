@@ -534,9 +534,18 @@ class AppModel(
         )
     }
 
-    override fun updateGimbalPadStick(x: Float, y: Float) {
+    override fun updateGimbalPadStick(x: Float, y: Float) = updateGimbalPadStick(x, y, 0f)
+
+    /** RC Plus bridge: [roll] = right-stick X mapped to gimbal roll (third axis). */
+    fun updateGimbalPadStick(x: Float, y: Float, roll: Float) {
         if (operatorSession.locked) return
-        session.updateGimbalStick(x, y, gimbalStickSensitivity, assist.mirrorsHorizontally)
+        session.updateGimbalStick(
+            x,
+            y,
+            gimbalStickSensitivity,
+            assist.mirrorsHorizontally,
+            roll = roll,
+        )
     }
 
     override fun endGimbalStick() = session.endGimbalStick()
