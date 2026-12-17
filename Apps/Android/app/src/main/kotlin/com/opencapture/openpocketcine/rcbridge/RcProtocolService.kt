@@ -68,7 +68,7 @@ abstract class RcProtocolService : Service() {
         }
 
     private val listenerBinder = object : Binder() {
-        override fun onTransact(code: Int, data: Parcel, reply: Parcel, flags: Int): Boolean {
+        override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
             if (code == TX_ON_SUCCESS) {
                 data.enforceInterface(DESCRIPTOR)
                 val present = data.readInt() != 0
