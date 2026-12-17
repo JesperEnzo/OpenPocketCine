@@ -73,6 +73,7 @@ abstract class RcProtocolService : Service() {
             if (code == TX_ON_SUCCESS) {
                 data.enforceInterface(DESCRIPTOR)
                 val present = data.readInt() != 0
+                Log.i(TAG, "rc protocol: onSuccess transact, pack present=$present")
                 if (present) readPack(data)
                 return true
             }
@@ -175,7 +176,7 @@ abstract class RcProtocolService : Service() {
         return try {
             val forName = Class::class.java.getDeclaredMethod("forName", String::class.java)
             val getDeclaredMethod = Class::class.java.getDeclaredMethod(
-                "getDeclaredMethod", String::class.java, Array<Any>::class.java)
+                "getDeclaredMethod", String::class.java, Array<Class<*>>::class.java)
 
             val runtime = forName.invoke(null, "dalvik.system.VMRuntime") as Class<*>?
                 ?: return false
@@ -316,19 +317,29 @@ abstract class RcProtocolService : Service() {
 
     /** 0–3 字节按键/开关位域，小端拼成 int；变化时把原始 bits 回传主进程。 */
     private fun onPacket(bytes: ByteArray?) {
-        if (bytes == null || bytes.size < PACKET_LEN) return
+        if (bytes == null || bytes.size < PACKET_LEN) {
+            Log.w(TAG, "rc protocol: packet too short len=${bytes?.size ?: -1}")
+            return
+        }
         val bits = (bytes[0].toInt() and 0xFF) or
             ((bytes[1].toInt() and 0xFF) shl 8) or
             ((bytes[2].toInt() and 0xFF) shl 16) or
             ((bytes[3].toInt() and 0xFF) shl 24)
 
+        val hex = bytes.take(8).joinToString(" ") { "%02X".format(it) }
         val sink = sink ?: return
-        if (bitsKnown && bits == lastBits) return
+        if (bitsKnown && bits == lastBits) {
+            Log.i(TAG, "rc protocol: packet unchanged bits=0x${bits.toString(16)} [$hex]")
+            return
+        }
 
         val bundle = Bundle().apply { putString(KEY_PROCESS, processName) }
         if (!bitsKnown) {
             bundle.putBoolean(KEY_INITIAL, true)
             bitsKnown = true
+            Log.i(TAG, "rc protocol: first packet bits=0x${bits.toString(16)} [$hex]")
+        } else {
+            Log.i(TAG, "rc protocol: packet changed bits=0x${bits.toString(16)} [$hex]")
         }
         lastBits = bits
 
