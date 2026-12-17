@@ -93,9 +93,10 @@ class RcPlusGamepadBridge(private val model: AppModel) {
             return
         }
 
-        // 左摇杆 → 云台推杆。
-        val stickCentered = state.isStickCentered ||
-            (abs(state.pan) < DEADZONE_EPSILON && abs(state.tilt) < DEADZONE_EPSILON)
+        // 两轮独立：左摇杆水平 → Pan（横移），右摇杆垂直 → Tilt（俯仰）。
+        // 右摇杆水平（rightX）是 Roll 预留轴，协议第三轴尚未接通，本轮不参与推杆。
+        val stickCentered = state.isGimbalCentered ||
+            (abs(state.leftX) < DEADZONE_EPSILON && abs(state.rightY) < DEADZONE_EPSILON)
         if (stickCentered) {
             if (stickActive) {
                 stickActive = false
@@ -104,8 +105,8 @@ class RcPlusGamepadBridge(private val model: AppModel) {
         } else {
             stickActive = true
             // 桥内加速倍率：先对归一化轴提速并夹到 ±1，灵敏度/曲线仍走 App 设置。
-            val pan = (state.pan * STICK_SPEED_SCALE).coerceIn(-1f, 1f)
-            val tilt = (state.tilt * STICK_SPEED_SCALE).coerceIn(-1f, 1f)
+            val pan = (state.leftX * STICK_SPEED_SCALE).coerceIn(-1f, 1f)
+            val tilt = (state.rightY * STICK_SPEED_SCALE).coerceIn(-1f, 1f)
             model.updateGimbalPadStick(pan, tilt)
         }
 

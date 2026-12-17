@@ -242,11 +242,13 @@ class RcPlusHidReader(
             }
         }
 
-        // 摇杆取左摇杆：axes[0]=LH(pan)，axes[1]=LV(tilt)；波轮 axes[4]/axes[5]。
+        // axes[0]=LH 左水平、[1]=LV 左垂直、[2]=RH 右水平、[3]=RV 右垂直；波轮 axes[4]/axes[5]。
         onInput?.invoke(
             RcPlusInputState(
-                pan = axes[0],
-                tilt = axes[1],
+                leftX = axes[0],
+                leftY = axes[1],
+                rightX = axes[2],
+                rightY = axes[3],
                 dialLeft = axes[4],
                 dialRight = axes[5],
             )

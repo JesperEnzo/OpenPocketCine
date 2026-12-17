@@ -6,20 +6,24 @@ package com.opencapture.openpocketcine.rcbridge
  * 读取层（USB HID `2CA3:1501` + DJI 协议流）把原始轴/位域换算成这里的 [-1,1] 浮点和按键枚举，
  * 再交给 [RcPlusGamepadBridge] 下发到 OpenPocketCine 会话。
  *
- * 约定：
- *  - [pan]   水平（偏航），-1 左 / +1 右
- *  - [tilt]  垂直（俯仰），-1 下 / +1 上（App 侧 Y 方向以 updateGimbalStick 为准）
- *  - 全部数值已做中心归零、满幅归一，死区/曲线由会话层 [CameraCommands] 处理。
+ * 摇杆分配（两轮独立）：
+ *  - [leftX]  左摇杆水平  → Pan（横移/偏航），-1 左 / +1 右
+ *  - [rightY] 右摇杆垂直  → Tilt（俯仰），-1 下 / +1 上（方向以 updateGimbalStick 为准）
+ *  - [rightX] 右摇杆水平  → Roll（横滚），协议层第三轴尚未接通，本轮先读取预留
+ *  - [leftY]  左摇杆垂直  本轮不映射云台轴，预留
+ * 全部数值已做中心归零、满幅归一，死区/曲线由会话层 [CameraCommands] 处理。
  */
 data class RcPlusInputState(
-    val pan: Float = 0f,
-    val tilt: Float = 0f,
+    val leftX: Float = 0f,
+    val leftY: Float = 0f,
+    val rightX: Float = 0f,
+    val rightY: Float = 0f,
     val dialLeft: Float = 0f,
     val dialRight: Float = 0f,
 ) {
-    /** 摇杆是否回到中位（用于判定结束推杆）。 */
-    val isStickCentered: Boolean
-        get() = pan == 0f && tilt == 0f
+    /** 本轮参与云台推杆的两轴（Pan=leftX、Tilt=rightY）是否都回到中位。 */
+    val isGimbalCentered: Boolean
+        get() = leftX == 0f && rightY == 0f
 }
 
 /**
