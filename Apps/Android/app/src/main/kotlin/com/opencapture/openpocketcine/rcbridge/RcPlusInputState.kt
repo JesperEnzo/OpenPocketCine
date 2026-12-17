@@ -23,10 +23,12 @@ data class RcPlusInputState(
 }
 
 /**
- * RC Plus 物理按键 → OpenPocketCine 动作枚举的映射候选。
+ * RC Plus 物理按键 → OpenPocketCine 动作的映射候选。
  *
- * 只保留 App 已实现的 10 个动作；未实现的功能（拍照、C1–C3、三段开关）在读取层先挂起，
- * 等会话层扩展对应动作后再接。
+ * 会话动作（[GamepadOperatorAction]）走桥接 [RcPlusGamepadBridge.press]；
+ * [PHOTO] 复用快门通路（按当前拍照/录像模式分流）；[BACK] 是纯 UI 导航，
+ * 不进会话，由 Coordinator 回调 Activity 的返回分发。
+ * C1–C3、三段开关、ARM 起飞键不在 HID 报告里，留待协议流阶段接入。
  */
 enum class RcPlusButton {
     RECORD,        // 录制开关            → GamepadOperatorAction.RECORD
@@ -39,4 +41,6 @@ enum class RcPlusButton {
     ISO_DOWN,      // ISO -1              → GamepadOperatorAction.ISO_DOWN
     SHUTTER_OPEN,  // 快门开 +1           → GamepadOperatorAction.SHUTTER_OPEN
     SHUTTER_CLOSE, // 快门关 -1          → GamepadOperatorAction.SHUTTER_CLOSE
+    PHOTO,         // 拍照键（复用快门，按模式分流）→ AppModel.pressShutter()
+    BACK,          // 返回键（UI 导航，不进会话）→ Coordinator.onBack
 }

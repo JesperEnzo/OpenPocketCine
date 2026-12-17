@@ -25,6 +25,9 @@ class RcPlusControllerCoordinator(
     private var hidReader: RcPlusReader? = null
     private var lastButtonAt = mutableMapOf<RcPlusButton, Long>()
 
+    /** 返回键回调：由 Activity 注入返回分发；不进相机会话。 */
+    var onBack: (() -> Unit)? = null
+
     fun start() {
         if (hidReader != null) return
         hidReader = RcPlusHidReader(context).apply {
@@ -38,11 +41,17 @@ class RcPlusControllerCoordinator(
         hidReader?.stop()
         hidReader = null
         lastButtonAt.clear()
+        onBack = null
         main.post { bridge.releaseStick() }
     }
 
     /** 按键去重：同一动作在去重窗口内只发一次。 */
     private fun dispatchButton(button: RcPlusButton) {
+        // 返回键是纯 UI 导航，直接回调 Activity，不走会话动作。
+        if (button == RcPlusButton.BACK) {
+            onBack?.invoke()
+            return
+        }
         val now = SystemClock.uptimeMillis()
         val last = lastButtonAt[button] ?: 0L
         if (now - last < BUTTON_DEBOUNCE_MS) return

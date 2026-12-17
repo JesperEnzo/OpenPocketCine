@@ -1,8 +1,13 @@
 package com.opencapture.openpocketcine.rcbridge
 
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import com.opencapture.opencine.vocabulary.CamFov
 import com.opencapture.opencine.vocabulary.GamepadOperatorAction
 import com.opencapture.openpocketcine.AppModel
 import kotlin.math.abs
+import kotlin.math.max
 
 /**
  * 切法 1 对接桥：把 RC Plus 读取层产出的标准输入，**直接调用 AppModel 已有的 GamepadHost / 会话方法**，
@@ -13,6 +18,8 @@ import kotlin.math.abs
  *  - [AppModel.endGimbalStick]        → session.endGimbalStick()
  *  - [AppModel.handleGamepadAction]    → session.handleGamepadAction(action)
  *  - [AppModel.canDriveGimbalPad]      → 是否处于可驱动状态（Live / 未锁 / 未浏览媒体 / 数据链在线）
+ *  - 变焦泵：[AppModel.zoomReadout] / [AppModel.zoomMax] / [AppModel.zoomColorHopPending] /
+ *    [AppModel.updateZoomPinch] / [AppModel.endZoomPinch]，复刻上游 `GimbalGamepadDriver` 的 50ms 泵。
  *
  * 用法（在 App 进程内，与 AppModel 同生命周期）：
  *  ```
@@ -30,6 +37,16 @@ class RcPlusGamepadBridge(private val model: AppModel) {
     /** 摇杆当前是否处于推杆状态，避免回中后重复下发 endGimbalStick。 */
     private var stickActive = false
 
+    // ---- 连续变焦泵（复刻上游 GimbalGamepadDriver） -----------------------------
+
+    private val handler = Handler(Looper.getMainLooper())
+    private var zoomActive = false
+    private var zoomAnchor = CamFov.MIN_FACTOR
+    private var zoomCurrent = CamFov.MIN_FACTOR
+    private var zoomY = 0f
+    private var zoomRunnable: Runnable? = null
+    private var lastZoomAt = 0L
+
     /** 动作映射表：与 OpenCine `GamepadOperatorMap` 保持一致。 */
     private val actionMap: Map<RcPlusButton, GamepadOperatorAction> = mapOf(
         RcPlusButton.RECORD to GamepadOperatorAction.RECORD,
@@ -46,54 +63,120 @@ class RcPlusGamepadBridge(private val model: AppModel) {
 
     /**
      * 提交一帧摇杆/波轮状态。
- *
+     *
      * 读取层按固定频率（建议与 HID 报告一致，约 400Hz）调用；会话层内部有斜坡滤波和死区，
      * 不必在桥内再做平滑。
      */
     fun submitState(state: RcPlusInputState) {
-        // 与驱动 onMotion 一致：不可驱动时只记录状态，不推杆。
+        // 与驱动 onMotion 一致：不可驱动时只记录状态，不推杆、不变焦。
         if (!model.canDriveGimbalPad()) {
-            stickActive = false
+            releaseStick()
+            releaseZoom()
             return
         }
 
-        val centered = state.isStickCentered ||
+        // 左摇杆 → 云台推杆。
+        val stickCentered = state.isStickCentered ||
             (abs(state.pan) < DEADZONE_EPSILON && abs(state.tilt) < DEADZONE_EPSILON)
-
-        if (centered) {
+        if (stickCentered) {
             if (stickActive) {
                 stickActive = false
                 model.endGimbalStick()
             }
-            return
+        } else {
+            stickActive = true
+            // AppModel 内部已带 sensitivity 与镜像补偿；这里只传归一化轴。
+            model.updateGimbalPadStick(state.pan, state.tilt)
         }
 
-        stickActive = true
-        // AppModel 内部已带 sensitivity 与镜像补偿；这里只传归一化轴。
-        model.updateGimbalPadStick(state.pan, state.tilt)
+        // 右波轮 → 连续变焦轴（正 = 推近；若真机方向相反，把下一行取反即可）。
+        val zoomAxis = state.dialRight
+        if (abs(zoomAxis) < ZOOM_DEADZONE) {
+            if (zoomActive) releaseZoom()
+        } else {
+            zoomY = zoomAxis
+            if (!zoomActive) {
+                zoomAnchor = model.zoomReadout
+                zoomCurrent = zoomAnchor
+                zoomActive = true
+                lastZoomAt = SystemClock.elapsedRealtime()
+                startZoomPump()
+            }
+        }
     }
 
     /**
      * 按下一个物理按键（边沿触发，按下时调一次即可，不要连发）。
-     * 映射不到 App 动作的按键会被忽略，可在读取层先按按键位域做白名单。
+     * 映射不到 App 动作的按键会被忽略；[RcPlusButton.BACK] 由 Coordinator 拦截，不走这里。
      */
     fun press(button: RcPlusButton) {
         if (!model.canDriveGimbalPad()) return
-        actionMap[button]?.let { action ->
-            model.handleGamepadAction(action)
+        when (button) {
+            // 拍照键：复用快门通路，shutter() 内部按当前拍照/录像模式分流。
+            RcPlusButton.PHOTO -> model.pressShutter()
+            // 返回键是纯 UI 导航，桥接层不处理。
+            RcPlusButton.BACK -> Unit
+            else -> actionMap[button]?.let { action -> model.handleGamepadAction(action) }
         }
     }
 
-    /** 读取层停止/界面退到后台时调用，释放推杆状态。 */
+    /** 读取层停止/界面退到后台时调用，释放推杆与变焦状态。 */
     fun releaseStick() {
         if (stickActive) {
             stickActive = false
             model.endGimbalStick()
+        }
+        releaseZoom()
+    }
+
+    // ---- 变焦泵实现 -----------------------------------------------------------
+
+    private fun startZoomPump() {
+        if (zoomRunnable != null) return
+        lastZoomAt = SystemClock.elapsedRealtime()
+        val runnable = object : Runnable {
+            override fun run() {
+                if (!zoomActive || !model.canDriveGimbalPad()) {
+                    releaseZoom()
+                    return
+                }
+                val now = SystemClock.elapsedRealtime()
+                val dt = (now - lastZoomAt) / 1000.0
+                lastZoomAt = now
+                applyZoom(dt)
+                handler.postDelayed(this, CamFov.ZOOM_STEP_INTERVAL_MS)
+            }
+        }
+        zoomRunnable = runnable
+        handler.postDelayed(runnable, CamFov.ZOOM_STEP_INTERVAL_MS)
+    }
+
+    private fun applyZoom(dt: Double) {
+        if (model.zoomColorHopPending) {
+            // D-Log2 拒绝变焦 SET 期间，按锚点倍率汇报，等色阶 hop 落地。
+            val mag = zoomCurrent / max(zoomAnchor, CamFov.MIN_FACTOR)
+            model.updateZoomPinch(mag)
+            return
+        }
+        zoomCurrent = CamFov.zoomStep(zoomCurrent, zoomY.toDouble(), dt, model.zoomMax())
+        val mag = zoomCurrent / max(zoomAnchor, CamFov.MIN_FACTOR)
+        model.updateZoomPinch(mag)
+    }
+
+    private fun releaseZoom() {
+        zoomRunnable?.let { handler.removeCallbacks(it) }
+        zoomRunnable = null
+        if (zoomActive) {
+            zoomActive = false
+            model.endZoomPinch()
         }
     }
 
     private companion object {
         /** 浮点零位容差，防止噪声抖动反复启停推杆。 */
         const val DEADZONE_EPSILON = 0.005f
+
+        /** 波轮变焦死区，低于该幅度视为回中。 */
+        const val ZOOM_DEADZONE = 0.06f
     }
 }
