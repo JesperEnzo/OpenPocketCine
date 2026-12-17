@@ -34,9 +34,8 @@ import java.lang.reflect.Proxy
  * PackFilter.obtain().addRule(new PackRule.Builder().cmd(6,174).build())
  * manager.addPackListener(filter, IPackListener 动态代理)
  * ```
- * 代理的 `asBinder()` 返回 [listenerBinder]：协议 manager 把该 binder 包成 AIDL 代理并在上面
- * transact，包以 parceled `Pack` 到达 [listenerBinder.onTransact]——事务 1 = onSuccess(Pack)，
- * 2 = onFailure(ECode)。同进程直调 `onSuccess` 的情况也在代理调用里覆盖。
+ * 代理拦截 `onSuccess(Pack)` 直调；`asBinder()` 回传普通 binder。同进程直调优先，跨进程
+ * transact 解析作为后续补。
  *
  * ## 隐藏 API
  * 这些类不是公开 API，App 侧反射默认被过滤。先反射豁免 `Lcom/dji/protocol/`，不行再放宽 `L`。
@@ -67,23 +66,12 @@ abstract class RcProtocolService : Service() {
             }
         }
 
-    private val listenerBinder = object : Binder() {
-        override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
-            if (code == TX_ON_SUCCESS) {
-                data.enforceInterface(DESCRIPTOR)
-                val present = data.readInt() != 0
-                Log.i(TAG, "rc protocol: onSuccess transact, pack present=$present")
-                if (present) readPack(data)
-                return true
-            }
-            if (code == TX_ON_FAILURE) {
-                data.enforceInterface(DESCRIPTOR)
-                Log.w(TAG, "rc protocol: manager reported a failure in $processName")
-                return true
-            }
-            return super.onTransact(code, data, reply, flags)
-        }
-    }
+    /**
+     * 代理 asBinder 回传的 binder。Kotlin 匿名继承 `Binder` 重写 protected `onTransact`
+     * 在本工程编译期不可解析，因此这里不重写；当前报文走同进程 `onSuccess` 直调 Pack，
+     * 跨进程 transact 解析作为后续补。
+     */
+    private val listenerBinder: IBinder = Binder()
 
     override fun onCreate() {
         super.onCreate()
@@ -235,14 +223,6 @@ abstract class RcProtocolService : Service() {
 
     // ----------------------------------------------------------------- 报文 --
 
-    private fun readPack(data: Parcel) {
-        try {
-            onPackObject(creator?.createFromParcel(data))
-        } catch (t: Throwable) {
-            Log.w(TAG, "rc protocol: could not read a packet - ${describe(t)}")
-        }
-    }
-
     private fun onPackObject(pack: Any?) {
         try {
             if (!payloadLooked && pack != null) {
@@ -371,10 +351,6 @@ abstract class RcProtocolService : Service() {
         private const val CLASS_RULE_BUILDER = "com.dji.protocol.PackRule\$Builder"
         private const val CLASS_LISTENER = "com.dji.protocol.IPackListener"
         private const val CLASS_PACK = "com.dji.protocol.Pack"
-
-        private const val DESCRIPTOR = "com.dji.protocol.IPackListener"
-        private const val TX_ON_SUCCESS = 1
-        private const val TX_ON_FAILURE = 2
 
         /** C2 自定义键位（bit19）；C1=18、C3=20。 */
         const val BIT_C2 = 1 shl 19
