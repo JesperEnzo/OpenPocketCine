@@ -15,7 +15,9 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import kotlin.math.maxOf
 import kotlin.math.min
+import kotlin.math.minOf
 
 /**
  * HID 路径读取实现：直接打开 RC Plus 内置 "DJI Virtual Joystick"（VID:PID `2CA3:1501`），
@@ -267,7 +269,7 @@ class RcPlusHidReader(
 
         // 录制：byte16 0x04，按下边沿。
         if (wasFirst >= 0 && ((wasFirst xor first) and RECORD_BIT) != 0) {
-            if (first and RECORD_BIT != 0) onButton?.invoke(RcPlusButton.RECORD)
+            if ((first and RECORD_BIT) != 0) onButton?.invoke(RcPlusButton.RECORD)
         }
 
         // 五维方向 → 映射到已有动作（上下=ISO，左右=快门；中心=回中）。
