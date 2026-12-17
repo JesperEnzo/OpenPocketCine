@@ -4,6 +4,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import com.opencapture.opencine.vocabulary.CamFov
+import com.opencapture.opencine.vocabulary.CameraCommands
 import com.opencapture.opencine.vocabulary.GamepadOperatorAction
 import com.opencapture.openpocketcine.AppModel
 import kotlin.math.abs
@@ -46,6 +47,13 @@ class RcPlusGamepadBridge(private val model: AppModel) {
     private var zoomY = 0f
     private var zoomRunnable: Runnable? = null
     private var lastZoomAt = 0L
+
+    // ---- 拍照模式切换等待 -----------------------------------------------
+
+    /** 是否已发起“先切照片模式再抓拍”，等待期间忽略重复拍照键。 */
+    private var photoArmed = false
+    private var photoArmedAt = 0L
+    private var photoWaiter: Runnable? = null
 
     /** 动作映射表：与 OpenCine `GamepadOperatorMap` 保持一致。 */
     private val actionMap: Map<RcPlusButton, GamepadOperatorAction> = mapOf(
@@ -113,21 +121,74 @@ class RcPlusGamepadBridge(private val model: AppModel) {
     fun press(button: RcPlusButton) {
         if (!model.canDriveGimbalPad()) return
         when (button) {
-            // 拍照键：直接拍一张静态照片，不随当前拍照/录像模式分流。
-            RcPlusButton.PHOTO -> model.session.takePhoto()
+            // 拍照键：录制中忽略；非照片模式先切到照片模式，等落地后再抓拍。拍完留在照片模式。
+            RcPlusButton.PHOTO -> handlePhoto()
             // 返回键是纯 UI 导航，桥接层不处理。
             RcPlusButton.BACK -> Unit
             else -> actionMap[button]?.let { action -> model.handleGamepadAction(action) }
         }
     }
 
-    /** 读取层停止/界面退到后台时调用，释放推杆与变焦状态。 */
+    /**
+     * 拍照键通路：
+     *  - 正在录制 → 忽略，避免切模式中断录像；
+     *  - 已在照片模式 → 直接拍一张；
+     *  - 其他模式 → 先切到本机对应的照片模式 raw，轮询等相机状态落地为照片模式后再抓拍，
+     *    超时兜底放弃；拍完不切回视频（留在照片模式）。
+     */
+    private fun handlePhoto() {
+        val status = model.session.status.value
+        if (status.isRecording) return
+        if (CameraCommands.isPhotoMode(status.shootingMode)) {
+            model.session.takePhoto()
+            return
+        }
+        if (photoArmed) return
+        photoArmed = true
+        model.setShootingMode(photoModeRaw(model.session.connectedCamera?.model?.name))
+        val waiter = object : Runnable {
+            override fun run() {
+                if (!photoArmed) return
+                val current = model.session.status.value
+                if (CameraCommands.isPhotoMode(current.shootingMode)) {
+                    photoArmed = false
+                    photoWaiter = null
+                    if (!current.isRecording) model.session.takePhoto()
+                    return
+                }
+                if (SystemClock.elapsedRealtime() - photoArmedAt >= PHOTO_MODE_TIMEOUT_MS) {
+                    photoArmed = false
+                    photoWaiter = null
+                    return
+                }
+                handler.postDelayed(this, PHOTO_MODE_POLL_MS)
+            }
+        }
+        photoWaiter = waiter
+        photoArmedAt = SystemClock.elapsedRealtime()
+        handler.postDelayed(waiter, PHOTO_MODE_POLL_MS)
+    }
+
+    /** Pocket 4 / 4 Pro 照片模式 `0x17`，其余机型 `0x05`；与上游 `photoModeRaw` 一致。 */
+    private fun photoModeRaw(cameraName: String?): Int {
+        val n = cameraName.orEmpty().lowercase().replace(" ", "")
+        return if (n.contains("pocket4")) CameraCommands.SHOOT_PHOTO_POCKET4 else CameraCommands.SHOOT_PHOTO
+    }
+
+    private fun cancelPhotoPending() {
+        photoWaiter?.let { handler.removeCallbacks(it) }
+        photoWaiter = null
+        photoArmed = false
+    }
+
+    /** 读取层停止/界面退到后台时调用，释放推杆、变焦与待发拍照状态。 */
     fun releaseStick() {
         if (stickActive) {
             stickActive = false
             model.endGimbalStick()
         }
         releaseZoom()
+        cancelPhotoPending()
     }
 
     // ---- 变焦泵实现 -----------------------------------------------------------
@@ -182,5 +243,11 @@ class RcPlusGamepadBridge(private val model: AppModel) {
 
         /** 变焦速度系数：1.0 = 上游手柄满速；0.5 = 减半。 */
         const val ZOOM_SPEED_SCALE = 0.5f
+
+        /** 切照片模式后轮询间隔。 */
+        const val PHOTO_MODE_POLL_MS = 100L
+
+        /** 等待相机切到照片模式的超时；超时放弃本次抓拍。 */
+        const val PHOTO_MODE_TIMEOUT_MS = 1500L
     }
 }
