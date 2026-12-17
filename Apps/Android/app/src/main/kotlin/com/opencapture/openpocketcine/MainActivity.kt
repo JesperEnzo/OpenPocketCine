@@ -7,6 +7,7 @@ import com.opencapture.opencine.cameracontrols.LocalMonitorRemoteShutter
 import com.opencapture.opencine.cameracontrols.LocalMonitorDeliveryCoordinator
 import com.opencapture.opencine.cameracontrols.MonitorOperatorDeliveryChrome
 import com.opencapture.opencine.cameracontrols.rememberMonitorDeliveryCoordinator
+import com.opencapture.openpocketcine.rcbridge.RcPlusControllerCoordinator
 import com.opencapture.openpocketcine.media.PocketMediaShare
 import com.opencapture.opencine.vocabulary.MediaHTTP
 import com.opencapture.opencine.appkit.DiscoveryRestart
@@ -75,6 +76,8 @@ open class MainActivity : ComponentActivity() {
         private set
     /** The media-button remote shutter (A2-32); the shared live surface arms it while the monitor is in front. */
     private lateinit var remoteShutter: MonitorRemoteShutter
+    /** RC Plus 物理摇杆/按键直读桥（HID 一路），与 AppModel 同生命周期。 */
+    private lateinit var rcBridge: RcPlusControllerCoordinator
     var hideSystemNavigation = false
     var playbackHidesSystemNavigation = false
 
@@ -89,6 +92,7 @@ open class MainActivity : ComponentActivity() {
         model = retainedMonitorRoot { createModel().also(AppModel::prepareStartup) }
         model.gimbalGamepad.ensureListening(this, model)
         remoteShutter = MonitorRemoteShutter(applicationContext, "OpenPocketCineRemoteShutter")
+        rcBridge = RcPlusControllerCoordinator(applicationContext, model).also { it.start() }
         launch.setContent(this) {
             OpenPocketCineTheme {
                 LaunchedEffect(model) { model.monitorReferenceStore.load() }
@@ -149,6 +153,7 @@ open class MainActivity : ComponentActivity() {
         if (::model.isInitialized) {
             model.shell.setSceneActive(true)
             model.gimbalGamepad.ensureListening(this, model)
+            if (::rcBridge.isInitialized) rcBridge.start()
         }
     }
 
@@ -165,7 +170,13 @@ open class MainActivity : ComponentActivity() {
         return super.dispatchKeyEvent(event)
     }
 
+    override fun onStop() {
+        if (::rcBridge.isInitialized) rcBridge.stop()
+        super.onStop()
+    }
+
     override fun onDestroy() {
+        if (::rcBridge.isInitialized) rcBridge.stop()
         if (::remoteShutter.isInitialized) remoteShutter.close()
         super.onDestroy()
     }
@@ -258,7 +269,7 @@ internal fun pairingWizard(
         "We read the camera's network over Bluetooth, then join its Wi-Fi for you.",
         "Exposure, LUTs and scopes go live as soon as the video link is up.",
     ),
-    approveLines = listOf("Look for an Approve / pairing prompt", "Tap it on the camera screen"),
+    approveLines = listOf("Look for an Approve / pairing prompt", "Tap it on that camera screen"),
     joinLines = listOf("Leave the camera on. It brings up its own Wi-Fi", "On 5.8 GHz that can take about a minute; we keep trying"),
     label = label,
     joinedNetwork = joinedNetwork,
