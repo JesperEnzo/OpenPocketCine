@@ -94,7 +94,8 @@ class RcPlusGamepadBridge(private val model: AppModel) {
         if (abs(zoomAxis) < ZOOM_DEADZONE) {
             if (zoomActive) releaseZoom()
         } else {
-            zoomY = zoomAxis
+            // 幅度减半：满速变焦速率降到上游手柄的一半，避免轮度过快。
+            zoomY = zoomAxis * ZOOM_SPEED_SCALE
             if (!zoomActive) {
                 zoomAnchor = model.zoomReadout
                 zoomCurrent = zoomAnchor
@@ -112,8 +113,8 @@ class RcPlusGamepadBridge(private val model: AppModel) {
     fun press(button: RcPlusButton) {
         if (!model.canDriveGimbalPad()) return
         when (button) {
-            // 拍照键：复用快门通路，shutter() 内部按当前拍照/录像模式分流。
-            RcPlusButton.PHOTO -> model.pressShutter()
+            // 拍照键：直接拍一张静态照片，不随当前拍照/录像模式分流。
+            RcPlusButton.PHOTO -> model.session.takePhoto()
             // 返回键是纯 UI 导航，桥接层不处理。
             RcPlusButton.BACK -> Unit
             else -> actionMap[button]?.let { action -> model.handleGamepadAction(action) }
@@ -178,5 +179,8 @@ class RcPlusGamepadBridge(private val model: AppModel) {
 
         /** 波轮变焦死区，低于该幅度视为回中。 */
         const val ZOOM_DEADZONE = 0.06f
+
+        /** 变焦速度系数：1.0 = 上游手柄满速；0.5 = 减半。 */
+        const val ZOOM_SPEED_SCALE = 0.5f
     }
 }
