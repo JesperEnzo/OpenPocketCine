@@ -268,6 +268,9 @@ class RcPlusHidReader(
         lastFirstByte = first
         lastSecondByte = second
 
+        // 采集调试：按键字节每次变化即打全量两字节（含已解码位），供逐键建表。
+        Log.i(TAG, "hid keys: byte16=0x%02X byte17=0x%02X".format(first, second))
+
         // 录制：byte16 0x04，按下边沿。
         if (wasFirst >= 0 && ((wasFirst xor first) and RECORD_BIT) != 0) {
             if ((first and RECORD_BIT) != 0) onButton?.invoke(RcPlusButton.RECORD)
