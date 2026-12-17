@@ -6,6 +6,7 @@ import android.os.SystemClock
 import com.opencapture.opencine.vocabulary.CamFov
 import com.opencapture.opencine.vocabulary.CameraCommands
 import com.opencapture.opencine.vocabulary.GamepadOperatorAction
+import com.opencapture.opencine.appkit.MonitorDisplayMode
 import com.opencapture.openpocketcine.AppModel
 import kotlin.math.abs
 import kotlin.math.max
@@ -132,9 +133,10 @@ class RcPlusGamepadBridge(private val model: AppModel) {
             RcPlusButton.PHOTO -> handlePhoto()
             // 录像键：照片模式先切回视频待机（不自动开录）；其余模式走现有录制启停。
             RcPlusButton.RECORD -> handleRecord()
-            // DISP（C2 预留）：清屏/还原切换；当前 HID 报告不含 C2，协议流阶段接入时再调
-            // model.toggleDisplayMode()。
-            RcPlusButton.DISP -> Unit
+            // DISP（C2）：清屏/还原切换 LIVE ↔ CLEAN，来自协议流 bit19。
+            RcPlusButton.DISP -> model.setDisplayMode(
+                model.currentDispMode == MonitorDisplayMode.LIVE
+            )
             // 返回键是纯 UI 导航，桥接层不处理。
             RcPlusButton.BACK -> Unit
             else -> actionMap[button]?.let { action -> model.handleGamepadAction(action) }
