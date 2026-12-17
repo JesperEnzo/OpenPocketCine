@@ -1,5 +1,3 @@
-name: Debug APK (RC Plus HID)
-
 # Build the arm64 debug APK with the RC Plus HID bridge and attach it as an artifact.
 # Debug-signed for sideload; no Play keystore needed. Auto-runs on push to main;
 # can also be launched manually from the Actions tab.
@@ -75,3 +73,16 @@ jobs:
           path: Apps/Android/app/build/outputs/apk/debug/**/*.apk
           retention-days: 7
           if-no-files-found: error
+      - name: Publish APK to prerelease (anonymous download)
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          APK="Apps/Android/app/build/outputs/apk/debug/app-debug.apk"
+          TAG="rc-plus-debug"
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" "$APK" \
+            --title "RC Plus HID debug APK" \
+            --prerelease \
+            --notes "Automated debug build from main; RC Plus HID bridge. commit ${GITHUB_SHA:0:12}"
