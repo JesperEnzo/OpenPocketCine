@@ -16,7 +16,7 @@ import kotlin.math.max
  * 不经过 Android `KeyEvent` / `MotionEvent`，也不依赖系统里存在真实手柄设备。
  *
  * 对接点（已核对源码）：
- *  - [AppModel.updateGimbalPadStick]  → session.updateGimbalStick(x, y, sensitivity, mirror, roll)
+ *  - [AppModel.updateGimbalPadStick]  → session.updateGimbalStick(x, y, sensitivity, mirror)
  *  - [AppModel.endGimbalStick]        → session.endGimbalStick()
  *  - [AppModel.handleGamepadAction]    → session.handleGamepadAction(action)
  *  - [AppModel.canDriveGimbalPad]      → 是否处于可驱动状态（Live / 未锁 / 未浏览媒体 / 数据链在线）
@@ -93,12 +93,10 @@ class RcPlusGamepadBridge(private val model: AppModel) {
             return
         }
 
-        // 三轮独立：左摇杆水平 → Pan（横移），右摇杆垂直 → Tilt（俯仰），
-        // 右摇杆水平（rightX）→ Roll（横滚，第三轴，试探 @2-3 槽位）。
+        // 两轮独立：左摇杆水平 → Pan（横移），右摇杆垂直 → Tilt（俯仰）。
+        // 右摇杆水平（rightX）是 Roll 预留轴，协议第三轴尚未接通，本轮不参与推杆。
         val stickCentered = state.isGimbalCentered ||
-            (abs(state.leftX) < DEADZONE_EPSILON &&
-                abs(state.rightY) < DEADZONE_EPSILON &&
-                abs(state.rightX) < DEADZONE_EPSILON)
+            (abs(state.leftX) < DEADZONE_EPSILON && abs(state.rightY) < DEADZONE_EPSILON)
         if (stickCentered) {
             if (stickActive) {
                 stickActive = false
@@ -109,8 +107,7 @@ class RcPlusGamepadBridge(private val model: AppModel) {
             // 桥内加速倍率：先对归一化轴提速并夹到 ±1，灵敏度/曲线仍走 App 设置。
             val pan = (state.leftX * STICK_SPEED_SCALE).coerceIn(-1f, 1f)
             val tilt = (state.rightY * STICK_SPEED_SCALE).coerceIn(-1f, 1f)
-            val roll = (state.rightX * STICK_SPEED_SCALE).coerceIn(-1f, 1f)
-            model.updateGimbalPadStick(pan, tilt, roll)
+            model.updateGimbalPadStick(pan, tilt)
         }
 
         // 右波轮 → 连续变焦轴（正 = 推近；若真机方向相反，把下一行取反即可）。
