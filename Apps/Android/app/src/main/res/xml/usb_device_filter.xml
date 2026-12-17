@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  DJI Virtual Joystick（RC Plus 内置摇杆）：2CA3:1501。
+  在 AndroidManifest 的 <activity> 或 <receiver> 上用
+  <intent-filter> + <meta-data android:resource="@xml/usb_device_filter"/>
+  引用本文件，系统才能在 USB 权限弹窗里提供"对此设备默认打开"。
+-->
+<resources>
+    <usb-device vendor-id="11427" product-id="5377" />
+</resources>
