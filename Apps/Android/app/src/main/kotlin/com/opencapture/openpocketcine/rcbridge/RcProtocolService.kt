@@ -69,7 +69,7 @@ abstract class RcProtocolService : Service() {
         }
 
     private val listenerBinder = object : Binder() {
-        override fun onTransact(code: Int, data: Parcel, reply: Parcel, flags: Int): Boolean {
+        override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
             if (code == TX_ON_SUCCESS) {
                 data.enforceInterface(DESCRIPTOR)
                 val present = data.readInt() != 0
@@ -137,7 +137,7 @@ abstract class RcProtocolService : Service() {
             constructor.isAccessible = true
             val builder = constructor.newInstance()
             val prepared = call(builderClass, builder, "cmd",
-                arrayOf<Class<*>>(Int::class.javaPrimitiveType, Int::class.javaPrimitiveType),
+                arrayOf<Class<*>>(Int::class.javaPrimitiveType!!, Int::class.javaPrimitiveType!!),
                 arrayOf(CMD_SET, CMD_ID))
             val rule = call(builderClass, prepared, "build")
             call(filterClass, filter, "addRule", arrayOf(ruleClass), arrayOf(rule))
@@ -175,7 +175,7 @@ abstract class RcProtocolService : Service() {
         return try {
             val forName = Class::class.java.getDeclaredMethod("forName", String::class.java)
             val getDeclaredMethod = Class::class.java.getDeclaredMethod(
-                "getDeclaredMethod", String::class.java, Array<Class<*>>::class.java)
+                "getDeclaredMethod", String::class.java, Array<Any>::class.java)
 
             val runtime = forName.invoke(null, "dalvik.system.VMRuntime") as Class<*>?
                 ?: return false
