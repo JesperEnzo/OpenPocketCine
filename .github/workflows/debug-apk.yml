@@ -1,8 +1,11 @@
 name: Debug APK (RC Plus HID)
 
-# Manual dispatch: build the arm64 debug APK with the RC Plus HID bridge and
-# attach it as an artifact. Debug-signed for sideload; no Play keystore needed.
+# Build the arm64 debug APK with the RC Plus HID bridge and attach it as an artifact.
+# Debug-signed for sideload; no Play keystore needed. Auto-runs on push to main;
+# can also be launched manually from the Actions tab.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
