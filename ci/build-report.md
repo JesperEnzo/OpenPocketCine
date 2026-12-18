@@ -1,4 +1,4 @@
-# Perf build report — run 50259316620
+# Perf build report — run 50321748712
 
 ```
 Starting a Gradle Daemon (subsequent builds will be faster)
@@ -23,57 +23,37 @@ Installing NDK (Side by side) 28.2.13676358 in /usr/local/lib/android/sdk/ndk/28
 
 > Task :opencine:camera-vocabulary:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :opencine:core:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :app:stageLegalResources
-> Task :app:generatePerfAssets UP-TO-DATE
-> Task :opencine:media:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :opencine:core:processResources NO-SOURCE
+> Task :opencine:media:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:stageLegalResources
 > Task :opencine:media:processResources NO-SOURCE
-> Task :opencine:multicam:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :opencine:camera-vocabulary:processResources NO-SOURCE
-> Task :opencine:gyro:preBuild UP-TO-DATE
+> Task :opencine:multicam:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :opencine:multicam:processResources NO-SOURCE
-> Task :opencine:monitor-ui:preBuild UP-TO-DATE
-> Task :opencine:gyro:preReleaseBuild UP-TO-DATE
-> Task :opencine:monitor-ui:preReleaseBuild UP-TO-DATE
-> Task :opencine:monitor-ui:mergeReleaseJniLibFolders
-> Task :opencine:gyro:mergeReleaseJniLibFolders
-> Task :opencine:gyro:mergeReleaseNativeLibs NO-SOURCE
-> Task :opencine:monitor-ui:mergeReleaseNativeLibs NO-SOURCE
-> Task :opencine:gyro:copyReleaseJniLibsProjectOnly
-> Task :opencine:monitor-ui:copyReleaseJniLibsProjectOnly
-> Task :opencine:streaming:preBuild UP-TO-DATE
+> Task :opencine:native-runtime:preBuild UP-TO-DATE
+> Task :opencine:native-runtime:preReleaseBuild UP-TO-DATE
+> Task :app:generatePerfAssets UP-TO-DATE
 > Task :opencine:vulkan:preBuild UP-TO-DATE
-> Task :opencine:streaming:preReleaseBuild UP-TO-DATE
 > Task :opencine:vulkan:preReleaseBuild UP-TO-DATE
+> Task :opencine:native-runtime:mergeReleaseJniLibFolders
+> Task :opencine:native-runtime:mergeReleaseNativeLibs NO-SOURCE
+> Task :opencine:native-runtime:copyReleaseJniLibsProjectOnly
+> Task :opencine:vulkan:mergeReleaseJniLibFolders
+> Task :opencine:streaming:preBuild UP-TO-DATE
+> Task :opencine:streaming:preReleaseBuild UP-TO-DATE
 > Task :opencine:streaming:mergeReleaseJniLibFolders
 > Task :opencine:streaming:mergeReleaseNativeLibs NO-SOURCE
 > Task :opencine:streaming:copyReleaseJniLibsProjectOnly
-> Task :opencine:vulkan:mergeReleaseJniLibFolders
 > Task :opencine:dji:preBuild UP-TO-DATE
 > Task :opencine:dji:preReleaseBuild UP-TO-DATE
 > Task :opencine:dji:mergeReleaseJniLibFolders
 > Task :opencine:dji:mergeReleaseNativeLibs NO-SOURCE
 > Task :opencine:dji:copyReleaseJniLibsProjectOnly
-> Task :opencine:appkit-native:preBuild UP-TO-DATE
-> Task :opencine:appkit-native:preReleaseBuild UP-TO-DATE
-> Task :opencine:appkit-native:mergeReleaseJniLibFolders
-> Task :opencine:appkit-native:mergeReleaseNativeLibs NO-SOURCE
-> Task :opencine:appkit-native:copyReleaseJniLibsProjectOnly
-> Task :opencine:appkit-sentry:preBuild UP-TO-DATE
-> Task :opencine:appkit-sentry:preReleaseBuild UP-TO-DATE
-> Task :opencine:appkit-sentry:mergeReleaseJniLibFolders
-> Task :opencine:appkit-sentry:mergeReleaseNativeLibs NO-SOURCE
-> Task :opencine:appkit-sentry:copyReleaseJniLibsProjectOnly
-> Task :opencine:native-runtime:preBuild UP-TO-DATE
-> Task :opencine:native-runtime:preReleaseBuild UP-TO-DATE
-> Task :opencine:native-runtime:mergeReleaseJniLibFolders
-> Task :opencine:native-runtime:mergeReleaseNativeLibs NO-SOURCE
-> Task :opencine:native-runtime:copyReleaseJniLibsProjectOnly
-> Task :opencine:media3:preBuild UP-TO-DATE
-> Task :opencine:media3:preReleaseBuild UP-TO-DATE
-> Task :opencine:media3:mergeReleaseJniLibFolders
-> Task :opencine:media3:mergeReleaseNativeLibs NO-SOURCE
-> Task :opencine:media3:copyReleaseJniLibsProjectOnly
+> Task :opencine:monitor-ui:preBuild UP-TO-DATE
+> Task :opencine:monitor-ui:preReleaseBuild UP-TO-DATE
+> Task :opencine:monitor-ui:mergeReleaseJniLibFolders
+> Task :opencine:monitor-ui:mergeReleaseNativeLibs NO-SOURCE
+> Task :opencine:monitor-ui:copyReleaseJniLibsProjectOnly
 > Task :opencine:platform:preBuild UP-TO-DATE
 > Task :opencine:platform:preReleaseBuild UP-TO-DATE
 > Task :opencine:platform:mergeReleaseJniLibFolders
@@ -84,11 +64,31 @@ Installing NDK (Side by side) 28.2.13676358 in /usr/local/lib/android/sdk/ndk/28
 > Task :opencine:decoder:mergeReleaseJniLibFolders
 > Task :opencine:decoder:mergeReleaseNativeLibs NO-SOURCE
 > Task :opencine:decoder:copyReleaseJniLibsProjectOnly
+> Task :opencine:appkit-native:preBuild UP-TO-DATE
+> Task :opencine:appkit-native:preReleaseBuild UP-TO-DATE
+> Task :opencine:appkit-native:mergeReleaseJniLibFolders
+> Task :opencine:appkit-native:mergeReleaseNativeLibs NO-SOURCE
+> Task :opencine:appkit-native:copyReleaseJniLibsProjectOnly
+> Task :opencine:gyro:preBuild UP-TO-DATE
+> Task :opencine:gyro:preReleaseBuild UP-TO-DATE
+> Task :opencine:gyro:mergeReleaseJniLibFolders
+> Task :opencine:gyro:mergeReleaseNativeLibs NO-SOURCE
+> Task :opencine:gyro:copyReleaseJniLibsProjectOnly
+> Task :opencine:appkit-sentry:preBuild UP-TO-DATE
+> Task :opencine:appkit-sentry:preReleaseBuild UP-TO-DATE
+> Task :opencine:appkit-sentry:mergeReleaseJniLibFolders
+> Task :opencine:appkit-sentry:mergeReleaseNativeLibs NO-SOURCE
+> Task :opencine:appkit-sentry:copyReleaseJniLibsProjectOnly
 > Task :opencine:appkit:preBuild UP-TO-DATE
 > Task :opencine:appkit:preReleaseBuild UP-TO-DATE
 > Task :opencine:appkit:mergeReleaseJniLibFolders
 > Task :opencine:appkit:mergeReleaseNativeLibs NO-SOURCE
 > Task :opencine:appkit:copyReleaseJniLibsProjectOnly
+> Task :opencine:media3:preBuild UP-TO-DATE
+> Task :opencine:media3:preReleaseBuild UP-TO-DATE
+> Task :opencine:media3:mergeReleaseJniLibFolders
+> Task :opencine:media3:mergeReleaseNativeLibs NO-SOURCE
+> Task :opencine:media3:copyReleaseJniLibsProjectOnly
 > Task :opencine:camera-controls:stageLegalResources
 > Task :opencine:camera-controls:preBuild
 > Task :opencine:camera-controls:preReleaseBuild
@@ -117,14 +117,12 @@ Preparing "Install CMake 3.22.1 v.3.22.1".
 > Task :opencine:appkit-native:packageReleaseResources
 > Task :opencine:appkit-native:processReleaseNavigationResources
 > Task :opencine:appkit-native:parseReleaseLocalResources
+
+> Task :app:stageSwiftCore
+Building for production...
+[0/17] Write sources
+
 > Task :opencine:appkit-native:generateReleaseRFile
-
-> Task :opencine:vulkan:configureCMakeRelWithDebInfo[arm64-v8a]
-"Install CMake 3.22.1 v.3.22.1" ready.
-Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
-"Install CMake 3.22.1 v.3.22.1" complete.
-"Install CMake 3.22.1 v.3.22.1" finished.
-
 > Task :opencine:camera-controls:generateReleaseResources
 > Task :opencine:camera-controls:packageReleaseResources
 > Task :opencine:camera-controls:processReleaseNavigationResources
@@ -136,9 +134,13 @@ Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
 > Task :opencine:gyro:parseReleaseLocalResources
 > Task :opencine:gyro:generateReleaseRFile
 
+> Task :opencine:vulkan:configureCMakeRelWithDebInfo[arm64-v8a]
+"Install CMake 3.22.1 v.3.22.1" ready.
+Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
+"Install CMake 3.22.1 v.3.22.1" complete.
+"Install CMake 3.22.1 v.3.22.1" finished.
+
 > Task :app:stageSwiftCore
-Building for production...
-[0/17] Write sources
 [13/17] Compiling OpenCineJNI OpenCineJNI.c
 [14/17] Write swift-version--3AFEEDBC2ABAAFC6.txt
 [16/19] Compiling OpenCineJNISupport JNIPlumbing.swift
@@ -203,139 +205,139 @@ Building for production...
 > Task :opencine:vulkan:mergeReleaseGeneratedProguardFiles
 > Task :opencine:vulkan:exportReleaseConsumerProguardFiles
 > Task :opencine:gyro:prepareReleaseArtProfile
-> Task :opencine:decoder:prepareReleaseArtProfile
-> Task :opencine:platform:prepareReleaseArtProfile
 > Task :opencine:streaming:prepareReleaseArtProfile
-> Task :opencine:camera-controls:prepareReleaseArtProfile
-> Task :opencine:appkit-sentry:prepareReleaseArtProfile
-> Task :opencine:monitor-ui:prepareReleaseArtProfile
-> Task :opencine:appkit:prepareReleaseArtProfile
 > Task :opencine:media3:prepareReleaseArtProfile
+> Task :opencine:camera-controls:prepareReleaseArtProfile
+> Task :opencine:decoder:prepareReleaseArtProfile
 > Task :opencine:vulkan:prepareReleaseArtProfile
-> Task :opencine:appkit-native:prepareReleaseArtProfile
 > Task :opencine:dji:prepareReleaseArtProfile
+> Task :opencine:appkit-sentry:prepareReleaseArtProfile
+> Task :opencine:platform:prepareReleaseArtProfile
+> Task :opencine:appkit:prepareReleaseArtProfile
 > Task :opencine:native-runtime:prepareReleaseArtProfile
-> Task :opencine:vulkan:writeReleaseAarMetadata
-> Task :opencine:native-runtime:writeReleaseAarMetadata
-> Task :opencine:appkit:writeReleaseAarMetadata
-> Task :opencine:appkit-sentry:writeReleaseAarMetadata
-> Task :opencine:appkit-native:writeReleaseAarMetadata
-> Task :opencine:media3:writeReleaseAarMetadata
-> Task :opencine:gyro:writeReleaseAarMetadata
-> Task :opencine:monitor-ui:writeReleaseAarMetadata
+> Task :opencine:monitor-ui:prepareReleaseArtProfile
+> Task :opencine:appkit-native:prepareReleaseArtProfile
 > Task :opencine:decoder:writeReleaseAarMetadata
-> Task :opencine:dji:writeReleaseAarMetadata
-> Task :opencine:platform:writeReleaseAarMetadata
+> Task :opencine:vulkan:writeReleaseAarMetadata
+> Task :opencine:appkit:writeReleaseAarMetadata
 > Task :opencine:camera-controls:writeReleaseAarMetadata
+> Task :opencine:platform:writeReleaseAarMetadata
+> Task :opencine:gyro:writeReleaseAarMetadata
+> Task :opencine:appkit-native:writeReleaseAarMetadata
+> Task :opencine:monitor-ui:writeReleaseAarMetadata
+> Task :opencine:native-runtime:writeReleaseAarMetadata
 > Task :opencine:streaming:writeReleaseAarMetadata
-> Task :opencine:dji:processReleaseManifest
-> Task :opencine:appkit-native:extractDeepLinksRelease
-> Task :opencine:media3:extractDeepLinksRelease
-> Task :opencine:vulkan:processReleaseManifest
-> Task :opencine:platform:processReleaseManifest
-> Task :opencine:vulkan:extractDeepLinksRelease
-> Task :opencine:streaming:extractDeepLinksRelease
+> Task :opencine:appkit-sentry:writeReleaseAarMetadata
+> Task :opencine:media3:writeReleaseAarMetadata
+> Task :opencine:dji:writeReleaseAarMetadata
 > Task :opencine:monitor-ui:processReleaseManifest
+> Task :opencine:media3:processReleaseManifest
+> Task :opencine:camera-controls:processReleaseManifest
+> Task :opencine:gyro:extractDeepLinksRelease
+> Task :opencine:vulkan:extractDeepLinksRelease
+> Task :opencine:dji:extractDeepLinksRelease
+> Task :opencine:appkit:processReleaseManifest
+> Task :opencine:gyro:processReleaseManifest
+> Task :opencine:monitor-ui:extractDeepLinksRelease
+> Task :opencine:streaming:processReleaseManifest
 > Task :opencine:native-runtime:extractDeepLinksRelease
 > Task :opencine:decoder:extractDeepLinksRelease
-> Task :opencine:gyro:processReleaseManifest
-> Task :opencine:gyro:extractDeepLinksRelease
-> Task :opencine:decoder:processReleaseManifest
-> Task :opencine:appkit:processReleaseManifest
-> Task :opencine:appkit:extractDeepLinksRelease
-> Task :opencine:native-runtime:processReleaseManifest
-> Task :opencine:appkit-sentry:processReleaseManifest
-> Task :opencine:monitor-ui:extractDeepLinksRelease
-> Task :opencine:camera-controls:processReleaseManifest
-> Task :opencine:appkit-native:processReleaseManifest
-> Task :opencine:media3:processReleaseManifest
 > Task :opencine:appkit-sentry:extractDeepLinksRelease
-> Task :opencine:streaming:processReleaseManifest
+> Task :opencine:appkit-sentry:processReleaseManifest
+> Task :opencine:native-runtime:processReleaseManifest
+> Task :opencine:streaming:extractDeepLinksRelease
+> Task :opencine:appkit-native:extractDeepLinksRelease
+> Task :opencine:appkit-native:processReleaseManifest
 > Task :opencine:platform:extractDeepLinksRelease
-> Task :opencine:dji:extractDeepLinksRelease
+> Task :opencine:platform:processReleaseManifest
+> Task :opencine:media3:extractDeepLinksRelease
 > Task :opencine:camera-controls:extractDeepLinksRelease
+> Task :opencine:appkit:extractDeepLinksRelease
+> Task :opencine:dji:processReleaseManifest
+> Task :opencine:vulkan:processReleaseManifest
+> Task :opencine:decoder:processReleaseManifest
+> Task :opencine:appkit-native:mapReleaseSourceSetPaths
+> Task :opencine:gyro:mapReleaseSourceSetPaths
+> Task :opencine:gyro:compileReleaseLibraryResources
 > Task :opencine:platform:mapReleaseSourceSetPaths
-> Task :opencine:decoder:mapReleaseSourceSetPaths
-> Task :opencine:monitor-ui:mapReleaseSourceSetPaths
-> Task :opencine:monitor-ui:compileReleaseLibraryResources
+> Task :opencine:native-runtime:mapReleaseSourceSetPaths
+> Task :opencine:dji:mapReleaseSourceSetPaths
+> Task :opencine:vulkan:mapReleaseSourceSetPaths
+> Task :opencine:vulkan:compileReleaseLibraryResources
+> Task :opencine:media3:mapReleaseSourceSetPaths
+> Task :opencine:media3:compileReleaseLibraryResources
 > Task :opencine:streaming:mapReleaseSourceSetPaths
 > Task :opencine:streaming:compileReleaseLibraryResources
 > Task :opencine:appkit:mapReleaseSourceSetPaths
 > Task :opencine:appkit:compileReleaseLibraryResources
+> Task :opencine:decoder:mapReleaseSourceSetPaths
+> Task :opencine:decoder:compileReleaseLibraryResources
+> Task :opencine:appkit-sentry:mapReleaseSourceSetPaths
+> Task :opencine:monitor-ui:mapReleaseSourceSetPaths
+> Task :opencine:monitor-ui:compileReleaseLibraryResources
+> Task :opencine:native-runtime:compileReleaseLibraryResources
 > Task :opencine:platform:compileReleaseLibraryResources
-> Task :opencine:gyro:mapReleaseSourceSetPaths
-> Task :opencine:gyro:compileReleaseLibraryResources
 > Task :opencine:camera-controls:mapReleaseSourceSetPaths
 > Task :opencine:camera-controls:compileReleaseLibraryResources
-> Task :opencine:media3:mapReleaseSourceSetPaths
-> Task :opencine:vulkan:mapReleaseSourceSetPaths
-> Task :opencine:vulkan:compileReleaseLibraryResources
-> Task :opencine:appkit-sentry:mapReleaseSourceSetPaths
-> Task :opencine:decoder:compileReleaseLibraryResources
-> Task :opencine:dji:mapReleaseSourceSetPaths
-> Task :opencine:dji:compileReleaseLibraryResources
-> Task :opencine:media3:compileReleaseLibraryResources
-> Task :opencine:native-runtime:mapReleaseSourceSetPaths
-> Task :opencine:appkit-native:mapReleaseSourceSetPaths
-> Task :opencine:appkit-native:compileReleaseLibraryResources
-> Task :opencine:native-runtime:compileReleaseLibraryResources
 > Task :opencine:appkit-sentry:compileReleaseLibraryResources
+> Task :opencine:appkit-native:compileReleaseLibraryResources
+> Task :opencine:dji:compileReleaseLibraryResources
 > Task :opencine:vulkan:bundleLibRuntimeToJarRelease
 > Task :opencine:vulkan:compressReleaseJavaRes
-> Task :opencine:camera-controls:generateReleaseAssets UP-TO-DATE
-> Task :opencine:camera-controls:mergeReleaseAssets
-> Task :opencine:platform:generateReleaseAssets UP-TO-DATE
-> Task :opencine:platform:mergeReleaseAssets
-> Task :opencine:appkit:generateReleaseAssets UP-TO-DATE
-> Task :opencine:appkit:mergeReleaseAssets
-> Task :opencine:appkit-native:generateReleaseAssets UP-TO-DATE
-> Task :opencine:appkit-native:mergeReleaseAssets
-> Task :opencine:gyro:generateReleaseAssets UP-TO-DATE
-> Task :opencine:gyro:mergeReleaseAssets
+> Task :opencine:dji:generateReleaseAssets UP-TO-DATE
+> Task :opencine:dji:mergeReleaseAssets
+> Task :opencine:decoder:generateReleaseAssets UP-TO-DATE
+> Task :opencine:decoder:mergeReleaseAssets
+> Task :opencine:appkit-sentry:generateReleaseAssets UP-TO-DATE
+> Task :opencine:appkit-sentry:mergeReleaseAssets
 > Task :opencine:media3:generateReleaseAssets UP-TO-DATE
 > Task :opencine:media3:mergeReleaseAssets
-> Task :opencine:monitor-ui:generateReleaseAssets UP-TO-DATE
-> Task :opencine:monitor-ui:mergeReleaseAssets
+> Task :opencine:platform:generateReleaseAssets UP-TO-DATE
+> Task :opencine:platform:mergeReleaseAssets
+> Task :opencine:camera-controls:generateReleaseAssets UP-TO-DATE
+> Task :opencine:camera-controls:mergeReleaseAssets
 > Task :opencine:native-runtime:generateReleaseAssets UP-TO-DATE
 > Task :opencine:native-runtime:mergeReleaseAssets
 > Task :opencine:streaming:generateReleaseAssets UP-TO-DATE
 > Task :opencine:streaming:mergeReleaseAssets
-> Task :opencine:decoder:generateReleaseAssets UP-TO-DATE
-> Task :opencine:decoder:mergeReleaseAssets
-> Task :opencine:dji:generateReleaseAssets UP-TO-DATE
-> Task :opencine:dji:mergeReleaseAssets
-> Task :opencine:appkit-sentry:generateReleaseAssets UP-TO-DATE
-> Task :opencine:appkit-sentry:mergeReleaseAssets
+> Task :opencine:appkit-native:generateReleaseAssets UP-TO-DATE
+> Task :opencine:appkit-native:mergeReleaseAssets
+> Task :opencine:gyro:generateReleaseAssets UP-TO-DATE
+> Task :opencine:gyro:mergeReleaseAssets
+> Task :opencine:monitor-ui:generateReleaseAssets UP-TO-DATE
+> Task :opencine:monitor-ui:mergeReleaseAssets
+> Task :opencine:appkit:generateReleaseAssets UP-TO-DATE
+> Task :opencine:appkit:mergeReleaseAssets
 > Task :opencine:vulkan:generateReleaseAssets UP-TO-DATE
 > Task :opencine:vulkan:mergeReleaseAssets
-> Task :opencine:vulkan:prepareLintJarForPublish
+> Task :opencine:appkit-sentry:prepareLintJarForPublish
+> Task :opencine:native-runtime:prepareLintJarForPublish
 > Task :opencine:appkit:extractProguardFiles
 > Task :opencine:monitor-ui:extractProguardFiles
 > Task :opencine:monitor-ui:prepareLintJarForPublish
 > Task :opencine:appkit:prepareLintJarForPublish
-> Task :opencine:appkit-native:extractProguardFiles
 > Task :opencine:camera-controls:extractProguardFiles
 > Task :opencine:gyro:extractProguardFiles
 > Task :opencine:gyro:prepareLintJarForPublish
-> Task :opencine:camera-controls:prepareLintJarForPublish
-> Task :opencine:decoder:extractProguardFiles
-> Task :opencine:decoder:prepareLintJarForPublish
+> Task :opencine:appkit-sentry:extractProguardFiles
+> Task :opencine:platform:extractProguardFiles
+> Task :opencine:platform:prepareLintJarForPublish
+> Task :opencine:streaming:extractProguardFiles
+> Task :opencine:media3:extractProguardFiles
 > Task :opencine:native-runtime:extractProguardFiles
 > Task :opencine:vulkan:createFullJarRelease
 > Task :opencine:vulkan:extractProguardFiles
 > Task :opencine:vulkan:generateReleaseLintModel
-> Task :opencine:native-runtime:prepareLintJarForPublish
-> Task :opencine:platform:extractProguardFiles
-> Task :opencine:platform:prepareLintJarForPublish
-> Task :opencine:streaming:extractProguardFiles
+> Task :opencine:vulkan:prepareLintJarForPublish
+> Task :opencine:camera-controls:prepareLintJarForPublish
+> Task :opencine:decoder:extractProguardFiles
+> Task :opencine:decoder:prepareLintJarForPublish
+> Task :opencine:appkit-native:prepareLintJarForPublish
 > Task :opencine:streaming:prepareLintJarForPublish
 > Task :opencine:media3:prepareLintJarForPublish
-> Task :opencine:appkit-sentry:prepareLintJarForPublish
 > Task :opencine:dji:prepareLintJarForPublish
 > Task :opencine:dji:extractProguardFiles
-> Task :opencine:appkit-sentry:extractProguardFiles
-> Task :opencine:media3:extractProguardFiles
-> Task :opencine:appkit-native:prepareLintJarForPublish
+> Task :opencine:appkit-native:extractProguardFiles
 > Task :opencine:appkit-native:checkReleaseAarMetadata
 > Task :opencine:appkit-native:extractDeepLinksForAarRelease
 > Task :opencine:camera-controls:checkReleaseAarMetadata
@@ -360,24 +362,6 @@ Building for production...
 > Task :opencine:platform:extractDeepLinksForAarRelease
 > Task :opencine:vulkan:checkReleaseAarMetadata
 > Task :opencine:vulkan:extractDeepLinksForAarRelease
-> Task :opencine:vulkan:extractReleaseAnnotations
-> Task :opencine:vulkan:mergeReleaseConsumerProguardFiles
-> Task :opencine:vulkan:mergeReleaseJavaResource
-> Task :opencine:vulkan:syncReleaseLibJars
-> Task :opencine:vulkan:bundleReleaseLocalLintAar
-> Task :opencine:gyro:checkReleaseAarMetadata
-> Task :opencine:gyro:extractDeepLinksForAarRelease
-> Task :opencine:gyro:extractReleaseAnnotations
-> Task :opencine:streaming:writeReleaseLintModelMetadata
-> Task :opencine:appkit:writeReleaseLintModelMetadata
-> Task :opencine:appkit-sentry:writeReleaseLintModelMetadata
-> Task :opencine:monitor-ui:writeReleaseLintModelMetadata
-> Task :opencine:appkit-native:writeReleaseLintModelMetadata
-> Task :opencine:decoder:writeReleaseLintModelMetadata
-> Task :opencine:vulkan:writeReleaseLintModelMetadata
-> Task :opencine:native-runtime:writeReleaseLintModelMetadata
-> Task :opencine:gyro:writeReleaseLintModelMetadata
-> Task :opencine:platform:writeReleaseLintModelMetadata
 > Task :opencine:gyro:compileReleaseKotlin
 > Task :opencine:gyro:compileReleaseJavaWithJavac NO-SOURCE
 > Task :opencine:gyro:bundleLibCompileToJarRelease
@@ -387,88 +371,69 @@ Building for production...
 > Task :opencine:gyro:compressReleaseJavaRes
 > Task :opencine:gyro:createFullJarRelease
 > Task :opencine:gyro:generateReleaseLintModel
+> Task :opencine:vulkan:mergeReleaseConsumerProguardFiles
+> Task :opencine:vulkan:mergeReleaseJavaResource
+> Task :opencine:gyro:checkReleaseAarMetadata
+> Task :opencine:gyro:extractDeepLinksForAarRelease
+> Task :opencine:vulkan:extractReleaseAnnotations
+> Task :opencine:gyro:extractReleaseAnnotations
+> Task :opencine:vulkan:syncReleaseLibJars
 > Task :opencine:gyro:mergeReleaseConsumerProguardFiles
+> Task :opencine:vulkan:bundleReleaseLocalLintAar
+> Task :opencine:gyro:writeReleaseLintModelMetadata
 > Task :opencine:gyro:mergeReleaseJavaResource
 > Task :opencine:gyro:syncReleaseLibJars
 > Task :opencine:gyro:bundleReleaseLocalLintAar
+> Task :opencine:camera-controls:writeReleaseLintModelMetadata
+> Task :opencine:decoder:writeReleaseLintModelMetadata
+> Task :opencine:platform:writeReleaseLintModelMetadata
 > Task :opencine:core:compileKotlin
 > Task :opencine:core:compileJava NO-SOURCE
 > Task :opencine:core:classes UP-TO-DATE
 > Task :opencine:core:jar
 > Task :opencine:vulkan:lintVitalAnalyzeRelease
+
+> Task :app:stageSwiftCore
+[17/19] Compiling OpenCineCore CameraExposureProgram.swift
+
 > Task :opencine:multicam:compileKotlin
 > Task :opencine:multicam:compileJava NO-SOURCE
 > Task :opencine:multicam:classes UP-TO-DATE
 > Task :opencine:multicam:jar
 
-> Task :app:stageSwiftCore
-[17/19] Compiling OpenCineCore CameraExposureProgram.swift
-
-> Task :opencine:gyro:lintVitalAnalyzeRelease
-> Task :opencine:platform:extractReleaseAnnotations
-> Task :opencine:dji:writeReleaseLintModelMetadata
-> Task :opencine:camera-controls:writeReleaseLintModelMetadata
-> Task :opencine:media3:writeReleaseLintModelMetadata
-> Task :opencine:gyro:generateReleaseLintVitalModel
-> Task :opencine:vulkan:generateReleaseLintVitalModel
-
 > Task :opencine:platform:compileReleaseKotlin
 w: file:///home/runner/work/OpenPocketCine-RCPlus/OpenCine/Android/platform/src/main/kotlin/com/opencapture/opencine/platform/CameraApJoiner.kt:373:47 'field SSID: String!' is deprecated. Deprecated in Java.
 
 > Task :opencine:platform:compileReleaseJavaWithJavac NO-SOURCE
-> Task :opencine:platform:compressReleaseJavaRes
-> Task :opencine:platform:mergeReleaseGeneratedProguardFiles
-> Task :opencine:platform:exportReleaseConsumerProguardFiles
 > Task :opencine:platform:bundleLibCompileToJarRelease
-> Task :opencine:platform:bundleLibRuntimeToJarRelease
-> Task :opencine:platform:createFullJarRelease
-> Task :opencine:platform:generateReleaseLintModel
-> Task :opencine:streaming:extractReleaseAnnotations
-> Task :opencine:platform:mergeReleaseConsumerProguardFiles
-> Task :opencine:platform:mergeReleaseJavaResource
-> Task :opencine:platform:syncReleaseLibJars
-> Task :opencine:platform:bundleReleaseLocalLintAar
 > Task :opencine:media:compileKotlin
-> Task :opencine:streaming:compileReleaseKotlin
-> Task :opencine:streaming:compileReleaseJavaWithJavac NO-SOURCE
-> Task :opencine:streaming:bundleLibCompileToJarRelease
-> Task :opencine:streaming:mergeReleaseGeneratedProguardFiles
-> Task :opencine:streaming:exportReleaseConsumerProguardFiles
-> Task :opencine:streaming:bundleLibRuntimeToJarRelease
-> Task :opencine:streaming:compressReleaseJavaRes
-> Task :opencine:streaming:createFullJarRelease
-> Task :opencine:streaming:generateReleaseLintModel
-> Task :opencine:streaming:mergeReleaseConsumerProguardFiles
-> Task :opencine:streaming:mergeReleaseJavaResource
-> Task :opencine:streaming:syncReleaseLibJars
-> Task :opencine:streaming:bundleReleaseLocalLintAar
-> Task :opencine:platform:lintVitalAnalyzeRelease
-> Task :opencine:platform:generateReleaseLintVitalModel
-> Task :opencine:streaming:generateReleaseLintVitalModel
-
-> Task :app:stageSwiftCore
-[18/23] Compiling OpenCineMotion GimbalMoveEngine.swift
-
-> Task :opencine:streaming:lintVitalAnalyzeRelease
 > Task :opencine:media:compileJava NO-SOURCE
 > Task :opencine:media:classes UP-TO-DATE
 > Task :opencine:media:jar
 
 > Task :app:stageSwiftCore
+[18/23] Compiling OpenCineMotion GimbalMoveEngine.swift
+
+> Task :opencine:gyro:lintVitalAnalyzeRelease
+
+> Task :app:stageSwiftCore
 [19/23] Compiling OpenCineStreaming AMF0.swift
 
+> Task :opencine:streaming:compileReleaseKotlin
 > Task :opencine:decoder:compileReleaseKotlin
 > Task :opencine:decoder:compileReleaseJavaWithJavac NO-SOURCE
 > Task :opencine:decoder:bundleLibCompileToJarRelease
 
 > Task :app:stageSwiftCore
-[20/24] Compiling OpenCineStreamingAndroid StreamReceiveWire.swift
-[21/24] Compiling OpenCineRelay RelayBroadcastStages.swift
+[20/24] Compiling OpenCineRelay RelayBroadcastStages.swift
+[21/24] Compiling OpenCineStreamingAndroid StreamReceiveWire.swift
 
 > Task :opencine:camera-vocabulary:compileKotlin
 > Task :opencine:camera-vocabulary:compileJava NO-SOURCE
 > Task :opencine:camera-vocabulary:classes UP-TO-DATE
 > Task :opencine:camera-vocabulary:jar
+> Task :opencine:streaming:compileReleaseJavaWithJavac NO-SOURCE
+> Task :opencine:streaming:bundleLibCompileToJarRelease
 
 > Task :opencine:native-runtime:compileReleaseKotlin
 w: file:///home/runner/work/OpenPocketCine-RCPlus/OpenCine/Android/native-runtime/src/main/kotlin/com/opencapture/opencine/runtime/MonitorBitmapVulkanSession.kt:91:21 Unnecessary safe call on a receiver of non-null type 'FeedEffectsRenderPlan'.
@@ -486,14 +451,26 @@ w: file:///home/runner/work/OpenPocketCine-RCPlus/OpenCine/Android/native-runtim
 > Task :opencine:decoder:exportReleaseConsumerProguardFiles
 > Task :opencine:native-runtime:mergeReleaseGeneratedProguardFiles
 > Task :opencine:native-runtime:exportReleaseConsumerProguardFiles
-> Task :opencine:decoder:bundleLibRuntimeToJarRelease
+> Task :opencine:streaming:mergeReleaseGeneratedProguardFiles
+> Task :opencine:streaming:exportReleaseConsumerProguardFiles
+> Task :opencine:platform:mergeReleaseGeneratedProguardFiles
+> Task :opencine:platform:exportReleaseConsumerProguardFiles
+> Task :opencine:streaming:bundleLibRuntimeToJarRelease
 > Task :opencine:native-runtime:bundleLibRuntimeToJarRelease
+> Task :opencine:platform:bundleLibRuntimeToJarRelease
+> Task :opencine:decoder:bundleLibRuntimeToJarRelease
+> Task :opencine:platform:compressReleaseJavaRes
 > Task :opencine:decoder:compressReleaseJavaRes
+> Task :opencine:streaming:compressReleaseJavaRes
 > Task :opencine:native-runtime:compressReleaseJavaRes
-> Task :opencine:decoder:createFullJarRelease
-> Task :opencine:decoder:generateReleaseLintModel
+> Task :opencine:platform:createFullJarRelease
+> Task :opencine:platform:generateReleaseLintModel
+> Task :opencine:streaming:generateReleaseLintModel
 > Task :opencine:native-runtime:createFullJarRelease
 > Task :opencine:native-runtime:generateReleaseLintModel
+> Task :opencine:decoder:generateReleaseLintModel
+> Task :opencine:decoder:createFullJarRelease
+> Task :opencine:streaming:createFullJarRelease
 > Task :opencine:monitor-ui:extractReleaseAnnotations
 > Task :opencine:dji:extractReleaseAnnotations
 > Task :opencine:decoder:extractReleaseAnnotations
@@ -506,15 +483,27 @@ w: file:///home/runner/work/OpenPocketCine-RCPlus/OpenCine/Android/native-runtim
 > Task :opencine:native-runtime:mergeReleaseJavaResource
 > Task :opencine:native-runtime:syncReleaseLibJars
 > Task :opencine:native-runtime:bundleReleaseLocalLintAar
-> Task :opencine:monitor-ui:compileReleaseKotlin
-> Task :opencine:dji:compileReleaseKotlin
-> Task :opencine:native-runtime:lintVitalAnalyzeRelease
+> Task :opencine:streaming:extractReleaseAnnotations
+> Task :opencine:streaming:mergeReleaseConsumerProguardFiles
+> Task :opencine:streaming:mergeReleaseJavaResource
+> Task :opencine:streaming:syncReleaseLibJars
+> Task :opencine:streaming:bundleReleaseLocalLintAar
+> Task :opencine:platform:extractReleaseAnnotations
+> Task :opencine:platform:mergeReleaseConsumerProguardFiles
+> Task :opencine:platform:mergeReleaseJavaResource
+> Task :opencine:platform:syncReleaseLibJars
+> Task :opencine:platform:bundleReleaseLocalLintAar
+> Task :opencine:platform:lintVitalAnalyzeRelease
+> Task :opencine:appkit:writeReleaseLintModelMetadata
+> Task :opencine:monitor-ui:writeReleaseLintModelMetadata
+> Task :opencine:native-runtime:writeReleaseLintModelMetadata
+> Task :opencine:vulkan:writeReleaseLintModelMetadata
+> Task :opencine:streaming:writeReleaseLintModelMetadata
+> Task :opencine:appkit-sentry:writeReleaseLintModelMetadata
 > Task :opencine:decoder:lintVitalAnalyzeRelease
-> Task :opencine:native-runtime:generateReleaseLintVitalModel
-> Task :opencine:decoder:generateReleaseLintVitalModel
-
-> Task :app:stageSwiftCore
-[22/24] Compiling OpenCineMedia Avc.swift
+> Task :opencine:media3:writeReleaseLintModelMetadata
+> Task :opencine:appkit-native:writeReleaseLintModelMetadata
+> Task :opencine:monitor-ui:compileReleaseKotlin
 
 > Task :opencine:dji:compileReleaseKotlin
 w: file:///home/runner/work/OpenPocketCine-RCPlus/OpenCine/Android/dji/src/main/kotlin/com/opencapture/opencine/dji/BleLink.kt:275:48 'fun connectGatt(p0: Context!, p1: Boolean, p2: BluetoothGattCallback!, p3: Int): BluetoothGatt!' is deprecated. Deprecated in Java.
@@ -550,16 +539,20 @@ w: file:///home/runner/work/OpenPocketCine-RCPlus/OpenCine/Android/dji/src/main/
 > Task :opencine:dji:compileReleaseJavaWithJavac NO-SOURCE
 > Task :opencine:dji:mergeReleaseGeneratedProguardFiles
 > Task :opencine:dji:exportReleaseConsumerProguardFiles
-> Task :opencine:dji:compressReleaseJavaRes
+
+> Task :app:stageSwiftCore
+[22/24] Compiling OpenCineMedia Avc.swift
+
 > Task :opencine:dji:bundleLibCompileToJarRelease
 > Task :opencine:dji:bundleLibRuntimeToJarRelease
+> Task :opencine:dji:compressReleaseJavaRes
 > Task :opencine:dji:generateReleaseLintModel
 > Task :opencine:dji:createFullJarRelease
-> Task :opencine:dji:mergeReleaseJavaResource
 > Task :opencine:dji:mergeReleaseConsumerProguardFiles
+> Task :opencine:dji:mergeReleaseJavaResource
 > Task :opencine:dji:syncReleaseLibJars
 > Task :opencine:dji:bundleReleaseLocalLintAar
-> Task :opencine:dji:generateReleaseLintVitalModel
+> Task :opencine:streaming:lintVitalAnalyzeRelease
 
 > Task :opencine:monitor-ui:compileReleaseKotlin
 w: file:///home/runner/work/OpenPocketCine-RCPlus/OpenCine/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorFramingMenus.kt:178:9 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
@@ -591,11 +584,12 @@ w: file:///home/runner/work/OpenPocketCine-RCPlus/OpenCine/Android/monitor-ui/sr
 w: file:///home/runner/work/OpenPocketCine-RCPlus/OpenCine/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorSettingsInputs.kt:154:13 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
 
 > Task :opencine:monitor-ui:compileReleaseJavaWithJavac NO-SOURCE
-> Task :opencine:monitor-ui:compressReleaseJavaRes
+> Task :opencine:monitor-ui:bundleLibCompileToJarRelease
+> Task :opencine:native-runtime:lintVitalAnalyzeRelease
 > Task :opencine:monitor-ui:mergeReleaseGeneratedProguardFiles
 > Task :opencine:monitor-ui:exportReleaseConsumerProguardFiles
-> Task :opencine:monitor-ui:bundleLibCompileToJarRelease
 > Task :opencine:monitor-ui:bundleLibRuntimeToJarRelease
+> Task :opencine:monitor-ui:compressReleaseJavaRes
 > Task :opencine:monitor-ui:createFullJarRelease
 > Task :opencine:monitor-ui:generateReleaseLintModel
 > Task :opencine:appkit:extractReleaseAnnotations
@@ -603,14 +597,22 @@ w: file:///home/runner/work/OpenPocketCine-RCPlus/OpenCine/Android/monitor-ui/sr
 > Task :opencine:monitor-ui:mergeReleaseJavaResource
 > Task :opencine:monitor-ui:syncReleaseLibJars
 > Task :opencine:monitor-ui:bundleReleaseLocalLintAar
+> Task :opencine:dji:writeReleaseLintModelMetadata
 > Task :opencine:dji:lintVitalAnalyzeRelease
+> Task :opencine:decoder:generateReleaseLintVitalModel
+> Task :opencine:vulkan:generateReleaseLintVitalModel
+> Task :opencine:dji:generateReleaseLintVitalModel
+> Task :opencine:gyro:generateReleaseLintVitalModel
+> Task :opencine:platform:generateReleaseLintVitalModel
+> Task :opencine:streaming:generateReleaseLintVitalModel
+> Task :opencine:native-runtime:generateReleaseLintVitalModel
 > Task :opencine:monitor-ui:generateReleaseLintVitalModel
-> Task :opencine:appkit:compileReleaseKotlin
 
 > Task :app:stageSwiftCore
 [23/26] Compiling OpenCineCameraVocabulary AudioMeterLevels.swift
-[24/26] Compiling MonitorPresentation AppLanguage.swift
+[24/27] Compiling MonitorPresentation AppLanguage.swift
 
+> Task :opencine:appkit:compileReleaseKotlin
 > Task :opencine:monitor-ui:lintVitalAnalyzeRelease
 
 > Task :opencine:appkit:compileReleaseKotlin
@@ -670,79 +672,69 @@ w: file:///home/runner/work/OpenPocketCine-RCPlus/OpenCine/Android/appkit/src/ma
 > Task :opencine:appkit:exportReleaseConsumerProguardFiles
 > Task :opencine:appkit:compressReleaseJavaRes
 > Task :opencine:appkit:bundleLibCompileToJarRelease
-> Task :opencine:appkit:bundleLibRuntimeToJarRelease
 > Task :opencine:appkit:generateReleaseLintModel
+> Task :opencine:appkit:bundleLibRuntimeToJarRelease
 
 > Task :opencine:appkit-sentry:compileReleaseKotlin
 w: file:///home/runner/work/OpenPocketCine-RCPlus/OpenCine/Android/appkit-sentry/src/main/kotlin/com/opencapture/opencine/appkit/sentry/SentryReliabilitySink.kt:125:13 'var isSendDefaultPii: Boolean' is deprecated. Deprecated in Java.
 
 > Task :opencine:media3:compileReleaseKotlin
 > Task :opencine:media3:compileReleaseJavaWithJavac NO-SOURCE
-> Task :opencine:appkit-sentry:compileReleaseJavaWithJavac NO-SOURCE
 > Task :opencine:media3:mergeReleaseGeneratedProguardFiles
-> Task :opencine:appkit-sentry:mergeReleaseGeneratedProguardFiles
+> Task :opencine:appkit-sentry:compileReleaseJavaWithJavac NO-SOURCE
 > Task :opencine:media3:exportReleaseConsumerProguardFiles
-> Task :opencine:appkit-sentry:exportReleaseConsumerProguardFiles
+> Task :opencine:appkit-sentry:mergeReleaseGeneratedProguardFiles
 > Task :opencine:media3:bundleLibCompileToJarRelease
+> Task :opencine:appkit-sentry:exportReleaseConsumerProguardFiles
 > Task :opencine:appkit-sentry:bundleLibCompileToJarRelease
-> Task :opencine:appkit-sentry:bundleLibRuntimeToJarRelease
 > Task :opencine:media3:bundleLibRuntimeToJarRelease
+> Task :opencine:appkit-sentry:bundleLibRuntimeToJarRelease
 > Task :opencine:appkit-sentry:compressReleaseJavaRes
 > Task :opencine:media3:compressReleaseJavaRes
-> Task :opencine:media3:createFullJarRelease
 > Task :opencine:appkit-sentry:createFullJarRelease
+> Task :opencine:media3:createFullJarRelease
 > Task :opencine:appkit:createFullJarRelease
 > Task :opencine:camera-controls:extractReleaseAnnotations
 > Task :opencine:appkit-sentry:generateReleaseLintModel
-> Task :opencine:media3:generateReleaseLintModel
-> Task :opencine:media3:mergeReleaseConsumerProguardFiles
 > Task :opencine:media3:extractReleaseAnnotations
+> Task :opencine:media3:mergeReleaseConsumerProguardFiles
 > Task :opencine:media3:mergeReleaseJavaResource
-> Task :opencine:appkit-sentry:extractReleaseAnnotations
-> Task :opencine:appkit-sentry:mergeReleaseConsumerProguardFiles
-> Task :opencine:appkit-sentry:mergeReleaseJavaResource
 > Task :opencine:media3:syncReleaseLibJars
-> Task :opencine:appkit-sentry:syncReleaseLibJars
-> Task :opencine:appkit-sentry:bundleReleaseLocalLintAar
+> Task :opencine:media3:generateReleaseLintModel
 > Task :opencine:media3:bundleReleaseLocalLintAar
+> Task :opencine:appkit-sentry:mergeReleaseConsumerProguardFiles
+> Task :opencine:appkit-sentry:extractReleaseAnnotations
+> Task :opencine:appkit-sentry:mergeReleaseJavaResource
 > Task :opencine:appkit:mergeReleaseConsumerProguardFiles
 > Task :opencine:appkit:mergeReleaseJavaResource
+> Task :opencine:appkit-sentry:syncReleaseLibJars
+> Task :opencine:appkit-sentry:bundleReleaseLocalLintAar
 > Task :opencine:appkit:syncReleaseLibJars
 > Task :opencine:appkit:bundleReleaseLocalLintAar
 > Task :opencine:media3:lintVitalAnalyzeRelease
 > Task :opencine:appkit-sentry:lintVitalAnalyzeRelease
-> Task :opencine:media3:generateReleaseLintVitalModel
 > Task :opencine:appkit:generateReleaseLintVitalModel
 > Task :opencine:appkit-sentry:generateReleaseLintVitalModel
+> Task :opencine:media3:generateReleaseLintVitalModel
 
 > Task :app:stageSwiftCore
 [25/27] Compiling OpenCineDJI BleAdvert.swift
 [26/29] Compiling OpenPocketViewCore ConnectionPhase.swift
-
-> Task :opencine:camera-controls:compileReleaseKotlin
-> Task :opencine:appkit:lintVitalAnalyzeRelease
-
-> Task :app:stageSwiftCore
 [27/29] Compiling OpenCineDJIAndroid DjiNativeJNI.swift
 [28/30] Compiling OpenPocketCineAndroidFacade AndroidSessionWire.swift
 [28/30] Write Objects.LinkFileList
 [29/30] Linking libOpenPocketCineAndroid.so
-Build of product 'OpenPocketCineAndroid' complete! (259.42s)
+Build of product 'OpenPocketCineAndroid' complete! (162.32s)
 Staged 17 native libraries for arm64-v8a → /home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/build/generated/swiftCore/jniLibs/arm64-v8a
 
 > Task :app:preBuild
 > Task :app:prePerfBuild
-> Task :app:checkPerfDuplicateClasses
-> Task :app:generatePerfResources
-> Task :app:mergePerfJniLibFolders
 > Task :app:generatePerfBuildConfig
+> Task :app:generatePerfResources
 > Task :app:packagePerfResources
-> Task :app:javaPreCompilePerf
+> Task :app:checkPerfDuplicateClasses
+> Task :app:mergePerfJniLibFolders
 > Task :app:processPerfNavigationResources
-> Task :app:mergePerfArtProfile
-> Task :app:checkPerfAarMetadata
-> Task :app:mapPerfSourceSetPaths
-> Task :app:compilePerfNavigationResources
 
 > Task :opencine:camera-controls:compileReleaseKotlin
 w: file:///home/runner/work/OpenPocketCine-RCPlus/OpenCine/Android/camera-controls/src/main/kotlin/com/opencapture/opencine/cameracontrols/AssistViews.kt:766:13 'when' is exhaustive so 'else' is redundant here.
@@ -764,53 +756,46 @@ w: file:///home/runner/work/OpenPocketCine-RCPlus/OpenCine/Android/camera-contro
 w: file:///home/runner/work/OpenPocketCine-RCPlus/OpenCine/Android/camera-controls/src/main/kotlin/com/opencapture/opencine/cameracontrols/WatcherBrowse.kt:88:44 'constructor(mask: Char = ...): PasswordVisualTransformation' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to BasicSecureTextField and other SecureTextField composables for password inputs.
 w: file:///home/runner/work/OpenPocketCine-RCPlus/OpenCine/Android/camera-controls/src/main/kotlin/com/opencapture/opencine/cameracontrols/gyro/GyroDriftSheet.kt:41:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
 
-> Task :app:parsePerfLocalResources
-> Task :app:mergePerfNativeLibs
-> Task :app:generatePerfRFile
-> Task :app:createPerfCompatibleScreenManifests
-> Task :app:extractDeepLinksPerf
-> Task :app:extractProguardFiles
-> Task :app:mergePerfStartupProfile
+> Task :app:javaPreCompilePerf
 > Task :opencine:camera-controls:compileReleaseJavaWithJavac NO-SOURCE
-> Task :opencine:camera-controls:bundleLibCompileToJarRelease
-> Task :app:mergePerfAssets
-> Task :app:stripPerfDebugSymbols
-> Task :app:processPerfMainManifest
-> Task :app:processPerfManifest
-> Task :app:processPerfManifestForPackage
-> Task :app:extractPerfVersionControlInfo
-> Task :app:compressPerfAssets
-> Task :app:collectPerfDependencies
-> Task :app:sdkPerfDependencyData
-> Task :app:writePerfAppMetadata
-> Task :app:writePerfSigningConfigVersions
+> Task :opencine:appkit:lintVitalAnalyzeRelease
 > Task :opencine:camera-controls:mergeReleaseGeneratedProguardFiles
 > Task :opencine:camera-controls:exportReleaseConsumerProguardFiles
 > Task :opencine:camera-controls:bundleLibRuntimeToJarRelease
-> Task :app:extractPerfNativeSymbolTables
 > Task :opencine:camera-controls:compressReleaseJavaRes
+> Task :opencine:camera-controls:bundleLibCompileToJarRelease
 > Task :opencine:camera-controls:createFullJarRelease
-> Task :app:mergePerfResources
 > Task :opencine:camera-controls:generateReleaseLintModel
-> Task :app:validateSigningPerf
-> Task :opencine:camera-controls:mergeReleaseConsumerProguardFiles
 > Task :opencine:appkit-native:extractReleaseAnnotations
+> Task :opencine:camera-controls:mergeReleaseConsumerProguardFiles
+> Task :app:parsePerfLocalResources
+> Task :app:mergePerfNativeLibs
+> Task :app:mergePerfArtProfile
+> Task :opencine:camera-controls:generateReleaseLintVitalModel
 > Task :opencine:camera-controls:mergeReleaseJavaResource
+> Task :app:generatePerfRFile
 > Task :opencine:camera-controls:syncReleaseLibJars
 > Task :opencine:camera-controls:bundleReleaseLocalLintAar
-> Task :opencine:camera-controls:generateReleaseLintVitalModel
-> Task :app:processPerfResources
+> Task :app:mapPerfSourceSetPaths
+> Task :app:compilePerfNavigationResources
+> Task :app:checkPerfAarMetadata
+> Task :app:createPerfCompatibleScreenManifests
+> Task :app:extractDeepLinksPerf
+> Task :app:stripPerfDebugSymbols
+> Task :app:processPerfMainManifest
 
 > Task :opencine:appkit-native:compileReleaseKotlin
 w: file:///home/runner/work/OpenPocketCine-RCPlus/OpenCine/Android/appkit-native/src/main/kotlin/com/opencapture/opencine/appkitnative/LiveStreamCoordinator.kt:332:25 'when' is exhaustive so 'else' is redundant here.
 w: file:///home/runner/work/OpenPocketCine-RCPlus/OpenCine/Android/appkit-native/src/main/kotlin/com/opencapture/opencine/appkitnative/MonitorLiveFeedHost.kt:378:59 Unnecessary safe call on a receiver of non-null type 'NativeVulkanFeedSession'.
 
+> Task :app:processPerfManifest
 > Task :opencine:appkit-native:compileReleaseJavaWithJavac NO-SOURCE
 > Task :opencine:appkit-native:mergeReleaseGeneratedProguardFiles
 > Task :opencine:appkit-native:exportReleaseConsumerProguardFiles
-> Task :opencine:appkit-native:compressReleaseJavaRes
-> Task :opencine:appkit-native:bundleLibCompileToJarRelease
+> Task :app:processPerfManifestForPackage
 > Task :opencine:appkit-native:bundleLibRuntimeToJarRelease
+> Task :opencine:appkit-native:bundleLibCompileToJarRelease
+> Task :opencine:appkit-native:compressReleaseJavaRes
 > Task :opencine:appkit-native:createFullJarRelease
 > Task :opencine:appkit-native:mergeReleaseConsumerProguardFiles
 > Task :opencine:appkit-native:generateReleaseLintModel
@@ -818,35 +803,27 @@ w: file:///home/runner/work/OpenPocketCine-RCPlus/OpenCine/Android/appkit-native
 > Task :opencine:appkit-native:syncReleaseLibJars
 > Task :opencine:appkit-native:bundleReleaseLocalLintAar
 > Task :opencine:appkit-native:generateReleaseLintVitalModel
+> Task :app:extractPerfNativeSymbolTables
 > Task :opencine:appkit-native:lintVitalAnalyzeRelease
+> Task :app:mergePerfResources
 > Task :app:mergePerfNativeDebugMetadata
-
-> Task :app:compilePerfKotlin
-e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/MainActivity.kt:190:59 Unresolved reference 'repeat' on receiver of type 'KeyEvent'.
-e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/settings/RcBindingPanel.kt:66:43 Unresolved reference 'display'.
-e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/settings/RcBindingPanel.kt:69:17 No value passed for parameter 'onClick'.
-e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/settings/RcBindingPanel.kt:69:34 No parameter with name 'onClose' found.
-e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/settings/RcBindingPanel.kt:74:39 Expression 'text' of type 'Color' cannot be invoked as a function. Function 'invoke()' is not found.
-e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/settings/RcBindingPanel.kt:87:91 Unresolved reference 'BindingRow' on receiver of type 'RcBindingAction'.
-e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/settings/RcBindingPanel.kt:88:25 'val' cannot be reassigned.
-e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/settings/RcBindingPanel.kt:88:25 Only expressions are allowed in this context.
-e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/settings/RcBindingPanel.kt:88:34 Syntax error: Expecting ')'.
-e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/settings/RcBindingPanel.kt:88:34 Syntax error: Unexpected tokens (use ';' to separate expressions on the same line).
-e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/settings/RcBindingPanel.kt:89:25 'val' cannot be reassigned.
-e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/settings/RcBindingPanel.kt:89:40 Syntax error: Unexpected tokens (use ';' to separate expressions on the same line).
-e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/settings/RcBindingPanel.kt:90:25 Unresolved reference 'onClick'.
-e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/settings/RcBindingPanel.kt:90:56 Syntax error: Unexpected tokens (use ';' to separate expressions on the same line).
-e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/settings/RcBindingPanel.kt:91:21 Syntax error: Expecting an element.
-e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/settings/RcBindingPanel.kt:99:43 Expression 'text' of type 'Color' cannot be invoked as a function. Function 'invoke()' is not found.
-e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/settings/RcBindingPanel.kt:137:51 Unresolved reference 'display'.
-e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/settings/RcBindingPanel.kt:140:39 Expression 'text' of type 'Color' cannot be invoked as a function. Function 'invoke()' is not found.
-e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/settings/RcBindingPanel.kt:144:50 Expression 'text' of type 'Color' cannot be invoked as a function. Function 'invoke()' is not found.
-e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/settings/RcBindingPanel.kt:167:51 Unresolved reference 'display'.
-e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/settings/RcBindingPanel.kt:173:47 Expression 'text' of type 'Color' cannot be invoked as a function. Function 'invoke()' is not found.
+> Task :app:extractProguardFiles
+> Task :app:mergePerfStartupProfile
+> Task :app:mergePerfAssets
+> Task :app:processPerfResources
+> Task :app:extractPerfVersionControlInfo
+> Task :app:compressPerfAssets
+> Task :app:collectPerfDependencies
+> Task :app:sdkPerfDependencyData
+> Task :app:writePerfAppMetadata
+> Task :app:writePerfSigningConfigVersions
+> Task :app:validateSigningPerf
+> Task :opencine:camera-controls:lintVitalAnalyzeRelease
 
 > Task :app:compilePerfKotlin FAILED
-> Task :opencine:camera-controls:lintVitalAnalyzeRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1797583488722.json
+e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/rcbridge/RcProtocolService.kt:197:58 Only classes are allowed on the left-hand side of a class literal.
+e: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/rcbridge/RcProtocolService.kt:480:31 Operator '==' cannot be applied to 'Long' and 'Int'.
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1797606238152.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/build/reports/problems/problems-report.html
 
@@ -855,10 +832,10 @@ FAILURE: Build failed with an exception.
 * What went wrong:
 Execution failed for task ':app:compilePerfKotlin' (registered by plugin 'com.android.internal.application').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: UNRESOLVED_REFERENCE
+   > Kotlin compiler: CLASS_LITERAL_LHS_NOT_A_CLASS
        Kotlin compiler error
-         Unresolved reference 'repeat' on receiver of type 'KeyEvent'.
-         Location: /home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/MainActivity.kt:190
+         Only classes are allowed on the left-hand side of a class literal.
+         Location: /home/runner/work/OpenPocketCine-RCPlus/OpenPocketCine-RCPlus/Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/rcbridge/RcProtocolService.kt:197
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
@@ -866,7 +843,7 @@ Execution failed for task ':app:compilePerfKotlin' (registered by plugin 'com.an
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 5m 38s
+BUILD FAILED in 3m 52s
 509 actionable tasks: 509 executed
 Configuration cache entry stored.
 ```
