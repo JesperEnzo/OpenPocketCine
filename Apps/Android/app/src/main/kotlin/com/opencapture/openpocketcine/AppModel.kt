@@ -224,7 +224,10 @@ class AppModel(
         private set
     /** The Multiview stage covers the camera home until it closes. */
     val showsMultiview: Boolean get() = multiview != null
-    internal val operatorSession = MonitorOperatorSessionModel(shell, assist, OperatorPrefs.displayPreferences(appContext), scope)
+    internal val operatorSession = run {
+        OperatorPrefs.hideVirtualStickOnce(appContext)
+        MonitorOperatorSessionModel(shell, assist, OperatorPrefs.displayPreferences(appContext), scope)
+    }
     override var operatorSettingsTab: MonitorSettingsTab
         get() = operatorSession.settingsTab
         set(value) { operatorSession.settingsTab = value }

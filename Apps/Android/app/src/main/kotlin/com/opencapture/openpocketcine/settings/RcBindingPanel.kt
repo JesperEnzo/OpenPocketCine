@@ -162,12 +162,18 @@ private fun ActionChooser(
         Column(
             Modifier
                 .width(300.dp)
+                .fillMaxHeight(0.7f)
                 .panelGlass(RoundedCornerShape(MonitorDesign.CORNER_RADIUS_DP.dp))
                 .padding(16.dp),
         ) {
             Text(key.label, style = LiveType.display(16f), color = MonitorDesign.text)
             Spacer(Modifier.height(12.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(
+                Modifier
+                    .fillMaxHeight()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 RcBindingAction.entries.forEach { action ->
                     Text(
                         action.label,

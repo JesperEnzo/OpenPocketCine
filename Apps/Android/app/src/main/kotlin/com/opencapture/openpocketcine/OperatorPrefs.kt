@@ -61,4 +61,16 @@ object OperatorPrefs : OperatorPreferenceStore(
             RcBindableKey.entries.forEach { remove(RC_BINDING_PREFIX + it.name) }
         }
     }
+
+    // --------------------------------- 出厂关闭右下虚拟云台摇杆（RC Plus 用物理摇杆）--
+
+    private val VIRTUAL_STICK_HIDDEN = key("virtualStickHidden")
+
+    /** 一次性迁移：把 live / clean 布局里的虚拟摇杆关掉；之后尊重用户在 HUD 编辑里的选择。 */
+    fun hideVirtualStickOnce(context: Context) {
+        if (prefs(context).getBoolean(VIRTUAL_STICK_HIDDEN, false)) return
+        setDispLive(context, dispLive(context).copy(gimbalStick = false))
+        setDispClean(context, dispClean(context).copy(gimbalStick = false))
+        prefs(context).edit { putBoolean(VIRTUAL_STICK_HIDDEN, true) }
+    }
 }
