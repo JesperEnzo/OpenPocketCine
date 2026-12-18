@@ -11,10 +11,16 @@ import android.os.Messenger
 import android.os.Parcel
 import android.os.Parcelable
 import android.util.Log
+import dalvik.system.DexClassLoader
+import java.io.File
+import java.io.FileOutputStream
+import java.io.RandomAccessFile
 import java.lang.reflect.Field
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 import java.lang.reflect.Proxy
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
 
 /**
  * DJI 私有协议流（`com.dji.protocol`，`/system/framework/protocol.jar`）按键通道读取 Service。
@@ -40,7 +46,9 @@ import java.lang.reflect.Proxy
  *
  * ## 隐藏 API
  * 这些类不是公开 API，App 侧反射默认被过滤。先反射豁免 `Lcom/dji/protocol/`，不行再放宽 `L`。
- * 豁免失败时本类只记诊断日志——dex/vdex 拷贝回退留作真机确认豁免不可行后再补。
+ * 豁免要走"反射的二次反射"：先在公开的 [Class] 上取到 `forName`/`getDeclaredMethod` 句柄，
+ * 再用句柄 invoke 隐藏类，避免直接在隐藏类上 `getDeclaredMethod` 被拦。豁免后若成员仍不可见，
+ * 第二路由把固件 dex 拷到本进程 cache，用隔离父加载器的 [DexClassLoader] 从应用域加载（应用域不过滤）。
  */
 abstract class RcProtocolService : Service() {
 
@@ -53,6 +61,12 @@ abstract class RcProtocolService : Service() {
 
     /** 持有协议对象，避免 manager 注册的 listener 被回收。 */
     private var keep: Any? = null
+
+    /** 协议类的应用域加载器：第二路由（dex 拷贝）生效后非空，所有 dji 类都从它取。 */
+    private var loader: ClassLoader? = null
+
+    /** 拷贝 dex 来自哪个固件 jar/vdex，只用于日志。 */
+    private var sourceFrom: String? = null
 
     private var lastBits = 0
     private var bitsKnown = false
@@ -106,6 +120,8 @@ abstract class RcProtocolService : Service() {
     private fun subscribe() {
         try {
             exemptHiddenApis()
+            // 豁免后成员仍被清空（hidden API 拦截）时，走 dex 拷贝第二路由。
+            if (!membersVisible(CLASS_MANAGER)) openDjiClasses()
 
             val managerClass = djiClass(CLASS_MANAGER)
             Log.i(TAG, "rc protocol: ${managerClass.simpleName} exposes " +
@@ -140,8 +156,8 @@ abstract class RcProtocolService : Service() {
             val rule = call(builderClass, prepared, "build")
             call(filterClass, filter, "addRule", arrayOf(ruleClass), arrayOf(rule))
 
-            val loader = listenerClass.classLoader ?: javaClass.classLoader!!
-            val listener = Proxy.newProxyInstance(loader, arrayOf(listenerClass)) { _, method, args ->
+            val proxyLoader = listenerClass.classLoader ?: javaClass.classLoader!!
+            val listener = Proxy.newProxyInstance(proxyLoader, arrayOf(listenerClass)) { _, method, args ->
                 if (method.name == "onSuccess" && args != null && args.size == 1) {
                     onPackObject(args[0])
                     return@newProxyInstance null
@@ -158,24 +174,34 @@ abstract class RcProtocolService : Service() {
         }
     }
 
-    /** 豁免 DJI 包的隐藏 API；先窄包，再放宽到整个运行时。 */
-    private fun exemptHiddenApis() {
-        if (tryExempt("Lcom/dji/protocol/")) return
+    /** 豁免 DJI 包的隐藏 API；先窄包，再放宽到整个运行时。返回是否任一豁免成功。 */
+    private fun exemptHiddenApis(): Boolean {
+        if (tryExempt(PROTOCOL_PACKAGE)) return true
         if (tryExempt("L")) {
             Log.i(TAG, "rc protocol: narrow exemption refused, whole-runtime worked")
-        } else {
-            Log.w(TAG, "rc protocol: hidden-API exemption refused; dex fallback not implemented yet")
+            return true
         }
+        Log.w(TAG, "rc protocol: hidden-API exemption refused; falling back to copied dex")
+        return false
     }
 
-    /** 一次豁免尝试；直接在 VMRuntime 上定位 getRuntime / setHiddenApiExemptions。 */
+    /**
+     * 一次豁免尝试。关键是"二次反射"：`Class.forName`/`Class.getDeclaredMethod` 本身是公开 API，
+     * 先在 [Class] 上把这两个方法句柄取出来，再用句柄去 invoke 隐藏类 `VMRuntime`；直接在隐藏类上
+     * `.getDeclaredMethod(...)` 正是被过滤的 lookup，会被拦成 NoSuchMethodException。
+     */
     private fun tryExempt(prefix: String): Boolean {
         return try {
-            val runtime = Class.forName("dalvik.system.VMRuntime")
-            val getRuntime = runtime.getDeclaredMethod("getRuntime")
+            val forName = Class::class.java.getDeclaredMethod("forName", String::class.java)
+            val getDeclaredMethod = Class::class.java.getDeclaredMethod(
+                "getDeclaredMethod", String::class.java, Array<Class<*>>::class.java)
+
+            val runtime = forName.invoke(null, "dalvik.system.VMRuntime") as Class<*>
+                ?: return false
+            val getRuntime = getDeclaredMethod.invoke(runtime, "getRuntime", arrayOf<Class<*>>()) as Method
             val instance = getRuntime.invoke(null)
-            val exempt = runtime.getDeclaredMethod(
-                "setHiddenApiExemptions", Array<String>::class.java)
+            val exempt = getDeclaredMethod.invoke(runtime,
+                "setHiddenApiExemptions", arrayOf<Class<*>>(Array<String>::class.java)) as Method
             exempt.isAccessible = true
             exempt.invoke(instance, arrayOf(prefix))
             Log.i(TAG, "rc protocol: hidden API exempted ($prefix)")
@@ -184,6 +210,14 @@ abstract class RcProtocolService : Service() {
             Log.w(TAG, "rc protocol: exempt '$prefix' failed - ${describe(t)}")
             false
         }
+    }
+
+    /** 类是否还能反射出任意成员——豁免真的放开了，还是成员仍被清空。 */
+    private fun membersVisible(name: String): Boolean = try {
+        val type = Class.forName(name)
+        type.declaredMethods.isNotEmpty() || type.declaredFields.isNotEmpty()
+    } catch (_: Throwable) {
+        false
     }
 
     /** ProtocolManager 实例：兼容该库在不同固件上的多种获取方式。 */
@@ -229,7 +263,270 @@ abstract class RcProtocolService : Service() {
         return method(owner, name, *types).invoke(target, *args)
     }
 
-    private fun djiClass(name: String): Class<*> = Class.forName(name)
+    private fun djiClass(name: String): Class<*> {
+        val cl = loader ?: return Class.forName(name)
+        return try {
+            Class.forName(name, false, cl)
+        } catch (e: ClassNotFoundException) {
+            throw ClassNotFoundException("$name is missing from the copy")
+        }
+    }
+
+    // ------------------------------------------------- 第二路由：固件 dex 拷贝 --
+
+    /** 从 framework jar / vdex 取出协议类 dex，拷到 cache 并用应用域加载器加载。 */
+    private fun openDjiClasses() {
+        val dexes = mutableListOf<File>()
+        var from: String? = null
+        for (jar in protocolJars()) {
+            val found = mutableListOf<File>()
+            var zip: ZipFile? = null
+            try {
+                zip = ZipFile(jar)
+                val entries = zip.entries()
+                while (entries.hasMoreElements()) {
+                    val entry = entries.nextElement() as ZipEntry
+                    if (!entry.name.startsWith("classes") || !entry.name.endsWith(".dex")) continue
+                    if (!holdsZip(zip, entry, PROTOCOL_CLASS)) continue
+                    val dex = copyDex(zip, entry, jar.name + "." + entry.name)
+                    if (dex != null) found.add(dex)
+                }
+            } catch (t: Throwable) {
+                Log.w(TAG, "rc protocol: cannot open ${jar.name} - ${describe(t)}")
+            } finally {
+                zip?.close()
+            }
+            if (found.isNotEmpty()) {
+                dexes.addAll(found)
+                from = jar.toString()
+                break
+            }
+        }
+        if (dexes.isEmpty()) {
+            dexes.addAll(dexesFromVdexs())
+            from = sourceFrom
+        }
+        if (dexes.isEmpty()) {
+            Log.w(TAG, "rc protocol: no dex copy available; using framework classes")
+            return
+        }
+        Log.i(TAG, "rc protocol: protocol dex comes from $from")
+
+        val path = dexes.joinToString(File.pathSeparator) { it.absolutePath }
+        try {
+            val cl = copied(path)
+            Class.forName(CLASS_MANAGER, false, cl)
+            loader = cl
+            Log.i(TAG, "rc protocol: DJI's classes come from $path")
+        } catch (t: Throwable) {
+            Log.w(TAG, "rc protocol: the copy would not load - ${describe(t)}")
+        }
+    }
+
+    /** 可能含协议库的 boot jar：framework.jar 优先，dji/protocol 命名 jar 次之，其余兜底。 */
+    private fun protocolJars(): List<File> {
+        val named = mutableListOf<File>()
+        for (dir in FRAMEWORK_DIRS) {
+            val listed = File(dir).listFiles() ?: continue
+            for (file in listed) {
+                if (!file.isFile) continue
+                val n = file.name.lowercase()
+                if (n.endsWith(".jar") && (n.contains("dji") || n.contains("protocol")) && !named.contains(file)) {
+                    named.add(file)
+                }
+            }
+        }
+        val jars = mutableListOf(File("/system/framework/framework.jar"))
+        jars.addAll(named)
+        for (dir in FRAMEWORK_DIRS) {
+            val listed = File(dir).listFiles() ?: continue
+            for (file in listed) {
+                if (file.isFile && file.name.lowercase().endsWith(".jar") && !jars.contains(file)) {
+                    jars.add(file)
+                }
+            }
+        }
+        return jars
+    }
+
+    /** jar 内某个 dex 条目是否含指定类型描述符（流式，64KB 缓冲，跨块保留尾字节）。 */
+    private fun holdsZip(zip: ZipFile, entry: ZipEntry, text: String): Boolean {
+        val needle = text.toByteArray(Charsets.US_ASCII)
+        val buffer = ByteArray(64 * 1024)
+        var input: java.io.InputStream? = null
+        return try {
+            input = zip.getInputStream(entry)
+            var filled = 0
+            while (true) {
+                val read = input.read(buffer, filled, buffer.size - filled)
+                if (read <= 0) break
+                filled += read
+                if (filled < needle.size) continue
+                var at = 0
+                while (at <= filled - needle.size) {
+                    var j = 0
+                    while (j < needle.size && buffer[at + j] == needle[j]) j++
+                    if (j == needle.size) return true
+                    at++
+                }
+                System.arraycopy(buffer, filled - needle.size + 1, buffer, 0, needle.size - 1)
+                filled = needle.size - 1
+            }
+            false
+        } catch (t: Throwable) {
+            Log.w(TAG, "rc protocol: cannot search ${entry.name} - ${describe(t)}")
+            false
+        } finally {
+            input?.close()
+        }
+    }
+
+    /** 把 jar 内 dex 拷到 cache；先写 .part 再 rename，设只读（可写目录加载新版本会被拒）。 */
+    private fun copyDex(zip: ZipFile, entry: ZipEntry, name: String): File? {
+        val target = File(cacheDir, name)
+        return try {
+            if (target.isFile && target.length() == entry.size) return target
+            val partial = File(cacheDir, "$name.${android.os.Process.myPid()}.part")
+            val input = zip.getInputStream(entry)
+            val out = FileOutputStream(partial)
+            try {
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read <= 0) break
+                    out.write(buffer, 0, read)
+                }
+            } finally {
+                out.close()
+                input.close()
+            }
+            if (!partial.renameTo(target)) {
+                if (target.isFile && target.length() == entry.size) {
+                    partial.delete()
+                    target.setReadOnly()
+                    return target
+                }
+                partial.setReadOnly()
+                return partial
+            }
+            target.setReadOnly()
+            target
+        } catch (t: Throwable) {
+            Log.w(TAG, "rc protocol: cannot copy ${entry.name} - ${describe(t)}")
+            null
+        }
+    }
+
+    /** boot jar 的 dex 可能不在 jar 内而在 oat 旁的 vdex；遍历各架构 vdex 切片。 */
+    private fun dexesFromVdexs(): List<File> {
+        val dexes = mutableListOf<File>()
+        for (dir in FRAMEWORK_DIRS) {
+            for (abi in arrayOf("arm64", "arm")) {
+                val listed = File("$dir/oat/$abi").listFiles() ?: continue
+                for (file in listed) {
+                    if (!file.isFile || !file.name.lowercase().endsWith(".vdex")) continue
+                    val dex = dexFromVdex(file)
+                    if (dex != null) {
+                        dexes.add(dex)
+                        sourceFrom = file.toString()
+                    }
+                    if (dexes.isNotEmpty()) return dexes
+                }
+            }
+        }
+        return dexes
+    }
+
+    /** 从单个 vdex 头后的 dex 段里切出含协议类的 dex。 */
+    private fun dexFromVdex(vdex: File): File? {
+        var input: RandomAccessFile? = null
+        return try {
+            input = RandomAccessFile(vdex, "r")
+            val header = ByteArray(VDEX_HEADER_SIZE)
+            input.readFully(header)
+            if (header[0] != 'v'.code.toByte() || header[1] != 'd'.code.toByte() ||
+                header[2] != 'e'.code.toByte() || header[3] != 'x'.code.toByte()) return null
+            val dexCount = le32(header, 12)
+            val dexSize = le32(header, 16)
+            if (dexCount <= 0 || dexSize <= 0 || dexSize > 512 * 1024 * 1024) return null
+            input.seek(VDEX_HEADER_SIZE.toLong())
+            val section = ByteArray(dexSize)
+            input.readFully(section)
+            var at = 0
+            while (at + 36 <= section.size) {
+                if (section[at] != 'd'.code.toByte() || section[at + 1] != 'e'.code.toByte() ||
+                    section[at + 2] != 'x'.code.toByte()) break
+                val length = le32(section, at + 32)
+                if (length <= 0 || at + length > section.size) break
+                if (holdsBytes(section, at, length, PROTOCOL_CLASS)) {
+                    return writeDex(section, at, length, vdex.name)
+                }
+                at += length
+            }
+            null
+        } catch (t: Throwable) {
+            Log.w(TAG, "rc protocol: cannot read ${vdex.name} - ${describe(t)}")
+            null
+        } finally {
+            input?.close()
+        }
+    }
+
+    /** 一段 vdex 内 dex 切片写入 cache。 */
+    private fun writeDex(section: ByteArray, at: Int, length: Int, name: String): File? {
+        var out: FileOutputStream? = null
+        return try {
+            val dex = File(cacheDir, "$name.$at.dex")
+            if (dex.isFile && dex.length() == length) return dex
+            out = FileOutputStream(dex)
+            out.write(section, at, length)
+            out.close()
+            out = null
+            dex.setReadOnly()
+            Log.i(TAG, "rc protocol: took a dex out of $name ($length bytes)")
+            dex
+        } catch (t: Throwable) {
+            Log.w(TAG, "rc protocol: cannot write dex from $name - ${describe(t)}")
+            null
+        } finally {
+            out?.close()
+        }
+    }
+
+    /** 字节区间是否含指定类型描述符（dex 字符串为 ASCII）。 */
+    private fun holdsBytes(data: ByteArray, from: Int, length: Int, text: String): Boolean {
+        val needle = text.toByteArray(Charsets.US_ASCII)
+        val last = from + length - needle.size
+        var i = from
+        while (i <= last) {
+            var j = 0
+            while (j < needle.size && data[i + j] == needle[j]) j++
+            if (j == needle.size) return true
+            i++
+        }
+        return false
+    }
+
+    private fun le32(data: ByteArray, at: Int): Int =
+        (data[at].toInt() and 0xFF) or ((data[at + 1].toInt() and 0xFF) shl 8) or
+            ((data[at + 2].toInt() and 0xFF) shl 16) or ((data[at + 3].toInt() and 0xFF) shl 24)
+
+    /**
+     * 加载拷贝 dex 的加载器。父加载器先拒绝 `com.dji.protocol.`，否则父（boot classpath）会
+     * 先返回被过滤的那份；其余类仍走框架。
+     */
+    private fun copied(path: String): ClassLoader {
+        val boot = ClassLoader.getSystemClassLoader().parent
+        val refused = object : ClassLoader(boot) {
+            override fun loadClass(name: String, resolve: Boolean): Class<*> {
+                if (name.startsWith("com.dji.protocol.")) {
+                    throw ClassNotFoundException(name)
+                }
+                return super.loadClass(name, resolve)
+            }
+        }
+        return DexClassLoader(path, cacheDir.absolutePath, null, refused)
+    }
 
     // ----------------------------------------------------------------- 报文 --
 
@@ -373,6 +670,19 @@ abstract class RcProtocolService : Service() {
         private const val CLASS_RULE_BUILDER = "com.dji.protocol.PackRule\$Builder"
         private const val CLASS_LISTENER = "com.dji.protocol.IPackListener"
         private const val CLASS_PACK = "com.dji.protocol.Pack"
+
+        /** 第二路由扫描的 boot classpath 目录（含 vendor / product 变体）。 */
+        private val FRAMEWORK_DIRS = arrayOf(
+            "/system/framework", "/system_ext/framework", "/product/framework",
+            "/vendor/framework", "/system/vendor/framework", "/odm/framework",
+        )
+
+        /** 豁免前缀与必须命中的类型描述符。 */
+        private const val PROTOCOL_PACKAGE = "Lcom/dji/protocol/"
+        private const val PROTOCOL_CLASS = "Lcom/dji/protocol/ProtocolManager;"
+
+        /** vdex 头：magic + 版本字，其后 dexCount / dexSize 两个 u32。 */
+        private const val VDEX_HEADER_SIZE = 28
 
         /** C1 自定义键位（bit18）；C2=19、C3=20。 */
         const val BIT_C1 = 1 shl 18
