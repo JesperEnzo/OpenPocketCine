@@ -137,8 +137,8 @@ class RcPlusGamepadBridge(private val model: AppModel) {
         when (button) {
             // 拍照键：录制中忽略；非照片模式先切到照片模式，等落地后再抓拍。拍完留在照片模式。
             RcPlusButton.PHOTO -> handlePhoto()
-            // 半按：中心触发一次 AF（照片/视频界面均生效，不切模式、不抓拍）。
-            RcPlusButton.AF_HALF -> model.tapFocus(0.5f, 0.5f)
+            // 半按：在当前已选对焦点重新触发一次 AF（照片/视频界面均生效，不切模式、不抓拍、不回中心）。
+            RcPlusButton.AF_HALF -> model.refocus()
             // 录像键：照片模式先切回视频待机（不自动开录）；其余模式走现有录制启停。
             RcPlusButton.RECORD -> handleRecord()
             // DISP（C2）：清屏/还原切换 LIVE ↔ CLEAN，来自协议流 bit19。

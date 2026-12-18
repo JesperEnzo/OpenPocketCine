@@ -73,4 +73,18 @@ object OperatorPrefs : OperatorPreferenceStore(
         setDispClean(context, dispClean(context).copy(gimbalStick = false))
         prefs(context).edit { putBoolean(VIRTUAL_STICK_HIDDEN, true) }
     }
+
+    // ------------------------- 清屏态默认隐藏右上设置 / 媒体按钮 -------------------------
+
+    private val CLEAN_RAIL_HIDDEN = key("cleanRailHidden")
+
+    /** 一次性迁移：清屏布局里关掉媒体与设置按钮；之后尊重用户在 HUD 编辑里的选择。 */
+    fun hideCleanRailOnce(context: Context) {
+        if (prefs(context).getBoolean(CLEAN_RAIL_HIDDEN, false)) return
+        setDispClean(
+            context,
+            dispClean(context).copy(railMedia = false, railSettings = false),
+        )
+        prefs(context).edit { putBoolean(CLEAN_RAIL_HIDDEN, true) }
+    }
 }

@@ -226,6 +226,7 @@ class AppModel(
     val showsMultiview: Boolean get() = multiview != null
     internal val operatorSession = run {
         OperatorPrefs.hideVirtualStickOnce(appContext)
+        OperatorPrefs.hideCleanRailOnce(appContext)
         MonitorOperatorSessionModel(shell, assist, OperatorPrefs.displayPreferences(appContext), scope)
     }
     override var operatorSettingsTab: MonitorSettingsTab
@@ -525,6 +526,9 @@ class AppModel(
     fun refreshAudio() = session.refreshAudio()
 
     fun tapFocus(x: Float, y: Float) = session.tapFocus(x, y)
+
+    /** Re-focus at the already-selected focus point; does not reset it to the centre. */
+    fun refocus() = session.refocus()
 
     fun updateGimbalStick(x: Float, y: Float) {
         if (operatorSession.locked) return
