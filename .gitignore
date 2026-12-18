@@ -156,3 +156,10 @@ opencode.json
 .vercel
 .envrc
 .worktrees/
+
+# Local APK inspection / backup artifacts (not shipped to the repo)
+apk-inspect/
+apk-inspect2/
+apk-out/
+backup/
+/*.apk
