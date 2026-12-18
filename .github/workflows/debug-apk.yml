@@ -4,6 +4,9 @@
 on:
   push:
     branches: [main]
+  schedule:
+    # 临时：push 事件投递失效，借定时触发出 tail 诊断包；出包后移除本段。
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
