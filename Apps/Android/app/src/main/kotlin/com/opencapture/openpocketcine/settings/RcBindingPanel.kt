@@ -1,7 +1,6 @@
 package com.opencapture.openpocketcine.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +29,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.opencapture.monitorui.MonitorDesign
 import com.opencapture.openpocketcine.AppModel
+import com.opencapture.openpocketcine.LiveType
 import com.opencapture.openpocketcine.OperatorPrefs
 import com.opencapture.openpocketcine.panelGlass
 import com.opencapture.openpocketcine.rcbridge.RcBindableKey
@@ -63,15 +63,15 @@ fun RcBindingPanel(model: AppModel, onClose: () -> Unit) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
                     "遥控器按键绑定",
-                    style = MonitorDesign.display(18f),
+                    style = LiveType.display(18f),
                     color = MonitorDesign.text,
                 )
-                PanelCloseButton(onClose = onClose)
+                PanelCloseButton(onClick = onClose)
             }
             Spacer(Modifier.height(6.dp))
             Text(
                 "为 C1、C3 与 L1…R3 选择按下时触发的功能；未选择时使用出厂默认。",
-                style = MonitorDesign.text(13f),
+                style = LiveType.text(13f),
                 color = MonitorDesign.muted,
             )
             Spacer(Modifier.height(12.dp))
@@ -84,7 +84,8 @@ fun RcBindingPanel(model: AppModel, onClose: () -> Unit) {
             ) {
                 RcBindableKey.entries.forEach { key ->
                     @Suppress("UNUSED_EXPRESSION") refreshTick
-                    val action = OperatorPrefs.rcBinding(context, key)                    BindingRow(
+                    val action = OperatorPrefs.rcBinding(context, key)
+                    BindingRow(
                         key = key,
                         action = action,
                         onClick = { selectedKey = key },
@@ -96,7 +97,7 @@ fun RcBindingPanel(model: AppModel, onClose: () -> Unit) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                 Text(
                     "恢复出厂默认",
-                    style = MonitorDesign.text(14f),
+                    style = LiveType.text(14f),
                     color = MonitorDesign.accent,
                     modifier = Modifier
                         .settingsClickable(Role.Button) {
@@ -134,14 +135,14 @@ private fun BindingRow(key: RcBindableKey, action: RcBindingAction, onClick: () 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(key.label, style = MonitorDesign.display(15f), color = MonitorDesign.text)
+            Text(key.label, style = LiveType.display(15f), color = MonitorDesign.text)
             Text(
                 key.channelLabel(),
-                style = MonitorDesign.text(12f),
+                style = LiveType.text(12f),
                 color = MonitorDesign.muted,
             )
         }
-        Text(action.label, style = MonitorDesign.text(15f), color = MonitorDesign.accent)
+        Text(action.label, style = LiveType.text(15f), color = MonitorDesign.accent)
     }
 }
 
@@ -164,13 +165,13 @@ private fun ActionChooser(
                 .panelGlass(RoundedCornerShape(MonitorDesign.CORNER_RADIUS_DP.dp))
                 .padding(16.dp),
         ) {
-            Text(key.label, style = MonitorDesign.display(16f), color = MonitorDesign.text)
+            Text(key.label, style = LiveType.display(16f), color = MonitorDesign.text)
             Spacer(Modifier.height(12.dp))
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 RcBindingAction.entries.forEach { action ->
                     Text(
                         action.label,
-                        style = MonitorDesign.text(15f),
+                        style = LiveType.text(15f),
                         color = if (action == RcBindingAction.NONE) MonitorDesign.muted else MonitorDesign.text,
                         modifier = Modifier
                             .fillMaxWidth()
