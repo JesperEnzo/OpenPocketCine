@@ -539,6 +539,26 @@ class AppModel(
         session.updateGimbalStick(x, y, gimbalStickSensitivity, assist.mirrorsHorizontally)
     }
 
+    /**
+     * RC Plus 双独立摇杆专用：逐轴死区 + expo 曲线后走**线性编码通道**。
+     *
+     * 原生编码 `radialThrow` 用 `hypot(tilt, pan)` 合成模长过共享曲线，慢轴会被快轴的模长抬快；
+     * 这里两轴各自独立过 `gimbalAnalogCurve`，再走 session 的 `linear=true` 逐轴线性编码，
+     * Pan / Tilt 两条一维通道互不耦合。Pan 镜像翻转在此手动对齐非线性路径的语义。
+     */
+    fun updateGimbalPadStickIndependent(x: Float, y: Float) {
+        if (operatorSession.locked) return
+        val gain = CameraCommands.gimbalSensitivityGain(gimbalStickSensitivity)
+        fun perAxis(v: Float): Float {
+            val curved = CameraCommands.gimbalAnalogCurve(v)
+            return (curved * gain).coerceIn(-1f, 1f)
+        }
+        val panRaw = perAxis(x)
+        val pan = if (assist.mirrorsHorizontally) -panRaw else panRaw
+        val tilt = perAxis(y)
+        session.updateGimbalStick(pan, tilt, gimbalStickSensitivity, false, linear = true)
+    }
+
     override fun endGimbalStick() = session.endGimbalStick()
 
     val isLive: Boolean

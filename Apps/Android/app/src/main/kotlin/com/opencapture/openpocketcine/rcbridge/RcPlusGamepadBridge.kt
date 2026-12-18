@@ -104,10 +104,10 @@ class RcPlusGamepadBridge(private val model: AppModel) {
             }
         } else {
             stickActive = true
-            // 桥内加速倍率：先对归一化轴提速并夹到 ±1，灵敏度/曲线仍走 App 设置。
+            // 桥内加速倍率：先对归一化轴提速并夹到 ±1；死区/expo/增益在 AppModel 逐轴完成（独立通道，不共享模长）。
             val pan = (state.leftX * STICK_SPEED_SCALE).coerceIn(-1f, 1f)
             val tilt = (state.rightY * STICK_SPEED_SCALE).coerceIn(-1f, 1f)
-            model.updateGimbalPadStick(pan, tilt)
+            model.updateGimbalPadStickIndependent(pan, tilt)
         }
 
         // 右波轮 → 连续变焦轴（正 = 推近；若真机方向相反，把下一行取反即可）。
