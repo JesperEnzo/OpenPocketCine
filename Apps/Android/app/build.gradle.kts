@@ -63,6 +63,11 @@ android {
     lint {
         warningsAsErrors = true
         baseline = file("lint-baseline.xml")
+        // Strings in the app shell override library-module defaults. Lint's default-locale
+        // lookup only sees this module's own values/, so it flags every translated library
+        // key as ExtraTranslation. The English defaults ship in the library; the check does
+        // not apply to cross-module overrides.
+        disable += "ExtraTranslation"
         // These fire when somebody else publishes a release, not when this repo changes
         // — Dependabot owns them. A green CI must not depend on the day's version of the world.
         informational +=
