@@ -27,7 +27,7 @@ import com.opencapture.opencine.cameracontrols.MonitorTeleprompterDialog
 
 object SettingsHelpCopy : OperatorHelpCopy("OpenPocketCine") {
     const val PROTOCOL =
-        "Camera control speaks DUML over Bluetooth and the camera's Wi-Fi. No DJI SDK is bundled or required."
+        "相机控制通过蓝牙与相机 Wi-Fi 传输 DUML，不打包也无需 DJI SDK。"
 }
 
 object OpenPocketCineLinks {
@@ -71,10 +71,10 @@ internal fun operatorSetupApp(model: AppModel, onOpenTeleprompter: (() -> Unit)?
             session.videoPackets, session.hasVideoFormat)
     },
     information = OperatorAppInformation(
-        theme = "DJI Black", themeHelp = SettingsHelpCopy.THEME,
+        theme = "DJI 黑", themeHelp = SettingsHelpCopy.THEME,
         protocol = "DUML / BLE + Wi-Fi", protocolHelp = SettingsHelpCopy.PROTOCOL,
         version = formatAppVersion(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toLong()),
-        versionHelp = SettingsHelpCopy.APP_VERSION, termsHelp = "How you can use OpenPocketCine.",
+        versionHelp = SettingsHelpCopy.APP_VERSION, termsHelp = "关于 OpenPocketCine 的使用说明。",
     ),
     sourceUrl = OpenPocketCineLinks.SOURCE,
     diagnostics = OperatorDiagnostics(
