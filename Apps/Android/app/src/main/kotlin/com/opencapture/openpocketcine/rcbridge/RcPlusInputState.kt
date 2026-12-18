@@ -21,7 +21,7 @@ data class RcPlusInputState(
     val dialLeft: Float = 0f,
     val dialRight: Float = 0f,
 ) {
-    /** 本轮参与云台推杆的两轴（Pan=leftX、Tilt=rightY）是否都回到中位。 */
+    /** 旧的硬编码居中判定（leftX/rightY），已被按配置轴的判定取代，保留仅作参考。 */
     val isGimbalCentered: Boolean
         get() = leftX == 0f && rightY == 0f
 

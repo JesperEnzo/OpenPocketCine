@@ -110,9 +110,11 @@ class RcPlusGamepadBridge(private val model: AppModel, private val context: Cont
         if (panInv) panRaw = -panRaw
         if (tiltInv) tiltRaw = -tiltRaw
 
-        val stickCentered = state.isGimbalCentered ||
-            (abs(state.axisValue(panAxis)) < DEADZONE_EPSILON &&
-                abs(state.axisValue(tiltAxis)) < DEADZONE_EPSILON)
+        // 居中判定只按当前配置的两个来源轴；不引用旧的 leftX/rightY 硬编码，
+        // 否则改轴后未参与的旧轴回中会把推杆误判成回中。
+        val stickCentered =
+            abs(state.axisValue(panAxis)) < DEADZONE_EPSILON &&
+                abs(state.axisValue(tiltAxis)) < DEADZONE_EPSILON
 
         val nowDiag = SystemClock.elapsedRealtime()
         if (nowDiag - lastDiagAt > 300) {
