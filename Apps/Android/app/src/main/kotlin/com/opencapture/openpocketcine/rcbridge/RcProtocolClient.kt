@@ -140,9 +140,13 @@ class RcProtocolClient(private val context: Context) :
             val pressed = bits and lastBits.inv()
             lastBits = bits
             val c2Hit = (pressed and RcProtocolService.BIT_C2) != 0
-            Log.i(TAG, "rc protocol: client bits=0x${bits.toString(16)} pressed=0x${pressed.toString(16)} c2Hit=$c2Hit")
+            val halfHit = (pressed and RcProtocolService.BIT_HALF_PRESS) != 0
+            Log.i(TAG, "rc protocol: client bits=0x${bits.toString(16)} pressed=0x${pressed.toString(16)} c2Hit=$c2Hit halfHit=$halfHit")
             if (c2Hit) {
                 onButton?.invoke(RcPlusButton.DISP)
+            }
+            if (halfHit) {
+                onButton?.invoke(RcPlusButton.AF_HALF)
             }
         }
     }

@@ -376,6 +376,9 @@ abstract class RcProtocolService : Service() {
 
         /** C2 自定义键位（bit19）；C1=18、C3=20。 */
         const val BIT_C2 = 1 shl 19
+
+        /** 拍照键半按对焦位（bit6）；全按抓拍为 bit7。 */
+        const val BIT_HALF_PRESS = 1 shl 6
     }
 }
 
