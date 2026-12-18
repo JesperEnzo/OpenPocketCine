@@ -22,7 +22,7 @@ class RcPlusControllerCoordinator(
     private val model: AppModel,
 ) {
     private val main = Handler(Looper.getMainLooper())
-    private val bridge = RcPlusGamepadBridge(model)
+    private val bridge = RcPlusGamepadBridge(model, context)
 
     private var hidReader: RcPlusReader? = null
     private var protocolReader: RcProtocolClient? = null

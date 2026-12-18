@@ -1,5 +1,6 @@
 package com.opencapture.openpocketcine.rcbridge
 
+import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -9,6 +10,7 @@ import com.opencapture.opencine.vocabulary.GamepadOperatorAction
 import com.opencapture.opencine.appkit.MonitorDisplayMode
 import com.opencapture.monitorui.MonitorAssistTool
 import com.opencapture.openpocketcine.AppModel
+import com.opencapture.openpocketcine.OperatorPrefs
 import kotlin.math.abs
 import kotlin.math.max
 
@@ -26,7 +28,7 @@ import kotlin.math.max
  *
  * 用法（在 App 进程内，与 AppModel 同生命周期）：
  *  ```
- *  val bridge = RcPlusGamepadBridge(model)
+ *  val bridge = RcPlusGamepadBridge(model, context)
  *  // 读取层每出一帧：
  *  bridge.submitState(state)
  *  // 读取层检测到按键边沿：
@@ -35,7 +37,7 @@ import kotlin.math.max
  *
  * 线程要求：所有回调应在主线程（会话的状态更新与命令下发都挂在 Main 调度器上）。
  */
-class RcPlusGamepadBridge(private val model: AppModel) {
+class RcPlusGamepadBridge(private val model: AppModel, private val context: Context) {
 
     /** 摇杆当前是否处于推杆状态，避免回中后重复下发 endGimbalStick。 */
     private var stickActive = false
@@ -94,10 +96,17 @@ class RcPlusGamepadBridge(private val model: AppModel) {
             return
         }
 
-        // 两轮独立：左摇杆水平 → Pan（横移），右摇杆垂直 → Tilt（俯仰）。
-        // 右摇杆水平（rightX）是 Roll 预留轴，协议第三轴尚未接通，本轮不参与推杆。
+        // 按设置里的摇杆轴映射取 Pan / Tilt 来源轴；反转作用在物理取值进通道前。
+        val panAxis = OperatorPrefs.stickPanAxis(context)
+        val tiltAxis = OperatorPrefs.stickTiltAxis(context)
+        var panRaw = state.axisValue(panAxis)
+        var tiltRaw = state.axisValue(tiltAxis)
+        if (OperatorPrefs.stickPanInverted(context)) panRaw = -panRaw
+        if (OperatorPrefs.stickTiltInverted(context)) tiltRaw = -tiltRaw
+
         val stickCentered = state.isGimbalCentered ||
-            (abs(state.leftX) < DEADZONE_EPSILON && abs(state.rightY) < DEADZONE_EPSILON)
+            (abs(state.axisValue(panAxis)) < DEADZONE_EPSILON &&
+                abs(state.axisValue(tiltAxis)) < DEADZONE_EPSILON)
         if (stickCentered) {
             if (stickActive) {
                 stickActive = false
@@ -106,8 +115,8 @@ class RcPlusGamepadBridge(private val model: AppModel) {
         } else {
             stickActive = true
             // 桥内加速倍率：先对归一化轴提速并夹到 ±1；死区/expo/增益在 AppModel 逐轴完成（独立通道，不共享模长）。
-            val pan = (state.leftX * STICK_SPEED_SCALE).coerceIn(-1f, 1f)
-            val tilt = (state.rightY * STICK_SPEED_SCALE).coerceIn(-1f, 1f)
+            val pan = (panRaw * STICK_SPEED_SCALE).coerceIn(-1f, 1f)
+            val tilt = (tiltRaw * STICK_SPEED_SCALE).coerceIn(-1f, 1f)
             model.updateGimbalPadStickIndependent(pan, tilt)
         }
 

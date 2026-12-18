@@ -37,7 +37,25 @@ enum class RcBindingAction(val label: String) {
 }
 
 /**
- * 可自由绑定的物理键。
+ * 可自由绑定到 Pan / Tilt 云台通道的摇杆物理轴。
+ *
+ * 四个轴均已在 [RcPlusInputState] 归一化到 [-1,1]；Roll（横滚）协议第三轴未接通，
+ * 不在此列。
+ */
+enum class RcStickAxis(val label: String) {
+    LEFT_X("左摇杆 · 左右"),
+    LEFT_Y("左摇杆 · 上下"),
+    RIGHT_X("右摇杆 · 左右"),
+    RIGHT_Y("右摇杆 · 上下"),
+    ;
+
+    companion object {
+        fun fromRaw(raw: String?, default: RcStickAxis): RcStickAxis =
+            entries.firstOrNull { it.name == raw } ?: default
+    }
+}
+
+/** 可自由绑定的物理键。
  *
  *  - [C1] / [C3]：DJI 私有协议流按键（C1=bit18、C3=bit20），由 [RcProtocolClient] 上送；
  *  - [L1]…[R3]：六个肩键走标准 Android `KeyEvent`（F1…F6），由 MainActivity 派发。

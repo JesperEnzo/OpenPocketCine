@@ -24,6 +24,14 @@ data class RcPlusInputState(
     /** 本轮参与云台推杆的两轴（Pan=leftX、Tilt=rightY）是否都回到中位。 */
     val isGimbalCentered: Boolean
         get() = leftX == 0f && rightY == 0f
+
+    /** 取某个摇杆物理轴的归一化取值。 */
+    fun axisValue(axis: RcStickAxis): Float = when (axis) {
+        RcStickAxis.LEFT_X -> leftX
+        RcStickAxis.LEFT_Y -> leftY
+        RcStickAxis.RIGHT_X -> rightX
+        RcStickAxis.RIGHT_Y -> rightY
+    }
 }
 
 /**

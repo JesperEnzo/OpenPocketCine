@@ -6,6 +6,7 @@ import com.opencapture.opencine.cameracontrols.MonitorTeleprompterImport
 import com.opencapture.openpocketcine.diagnostics.AppDiagnostics
 import com.opencapture.openpocketcine.rcbridge.RcBindableKey
 import com.opencapture.openpocketcine.rcbridge.RcBindingAction
+import com.opencapture.openpocketcine.rcbridge.RcStickAxis
 import android.content.Context
 import androidx.core.content.edit
 import com.opencapture.opencine.cameracontrols.OperatorPreferenceStore
@@ -59,6 +60,53 @@ object OperatorPrefs : OperatorPreferenceStore(
     fun resetRcBindings(context: Context) {
         prefs(context).edit {
             RcBindableKey.entries.forEach { remove(RC_BINDING_PREFIX + it.name) }
+        }
+    }
+
+    // --------------------------------- 摇杆轴 → 云台通道映射（Pan / Tilt）--
+
+    private val STICK_PAN_AXIS = key("stickPanAxis")
+    private val STICK_TILT_AXIS = key("stickTiltAxis")
+    private val STICK_PAN_INVERT = key("stickPanInvert")
+    private val STICK_TILT_INVERT = key("stickTiltInvert")
+
+    /** 出厂默认：Pan=左摇杆左右，Tilt=右摇杆上下。 */
+    val defaultPanAxis: RcStickAxis = RcStickAxis.LEFT_X
+    val defaultTiltAxis: RcStickAxis = RcStickAxis.RIGHT_Y
+
+    fun stickPanAxis(context: Context): RcStickAxis =
+        RcStickAxis.fromRaw(prefs(context).getString(STICK_PAN_AXIS, null), defaultPanAxis)
+
+    fun stickTiltAxis(context: Context): RcStickAxis =
+        RcStickAxis.fromRaw(prefs(context).getString(STICK_TILT_AXIS, null), defaultTiltAxis)
+
+    fun setStickPanAxis(context: Context, axis: RcStickAxis) {
+        prefs(context).edit { putString(STICK_PAN_AXIS, axis.name) }
+    }
+
+    fun setStickTiltAxis(context: Context, axis: RcStickAxis) {
+        prefs(context).edit { putString(STICK_TILT_AXIS, axis.name) }
+    }
+
+    fun stickPanInverted(context: Context): Boolean =
+        prefs(context).getBoolean(STICK_PAN_INVERT, false)
+
+    fun stickTiltInverted(context: Context): Boolean =
+        prefs(context).getBoolean(STICK_TILT_INVERT, false)
+
+    fun setStickPanInverted(context: Context, inverted: Boolean) {
+        prefs(context).edit { putBoolean(STICK_PAN_INVERT, inverted) }
+    }
+
+    fun setStickTiltInverted(context: Context, inverted: Boolean) {
+        prefs(context).edit { putBoolean(STICK_TILT_INVERT, inverted) }
+    }
+
+    /** 摇杆轴映射恢复出厂默认（轴归属 + 反转）。 */
+    fun resetStickMapping(context: Context) {
+        prefs(context).edit {
+            remove(STICK_PAN_AXIS); remove(STICK_TILT_AXIS)
+            remove(STICK_PAN_INVERT); remove(STICK_TILT_INVERT)
         }
     }
 
