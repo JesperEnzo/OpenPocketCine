@@ -173,6 +173,8 @@ class RcPlusGamepadBridge(private val model: AppModel, private val context: Cont
      * 只要界面在前台即可执行。
      */
     fun dispatchAction(action: RcBindingAction) {
+        // 单独绑定的辅助工具：直接切换该工具开关，属监看 UI，不拦截链路状态。
+        action.assistTool?.let { tool -> model.assist.toggle(tool); return }
         when (action) {
             RcBindingAction.NONE -> Unit
             RcBindingAction.DISP -> model.setDisplayMode(

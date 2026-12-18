@@ -72,7 +72,7 @@ fun RcBindingPanel(model: AppModel, onClose: () -> Unit) {
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                "上方把两个摇杆轴分配给云台横移 / 俯仰并可反转方向；下方为 C1、C3 与 L1…R3 选择按下功能。",
+                "上方把两个摇杆轴分配给云台横移 / 俯仰并可反转方向；下方为 C1、C2、C3 与 L1…R3 选择按下功能。",
                 style = LiveType.text(13f),
                 color = MonitorDesign.muted,
             )
@@ -245,7 +245,7 @@ private fun ActionChooser(
 }
 
 private fun RcBindableKey.channelLabel(): String = when (this) {
-    RcBindableKey.C1, RcBindableKey.C3 -> "DJI 协议流自定义键"
+    RcBindableKey.C1, RcBindableKey.C2, RcBindableKey.C3 -> "DJI 协议流自定义键"
     else -> "肩键（标准按键）"
 }
 
