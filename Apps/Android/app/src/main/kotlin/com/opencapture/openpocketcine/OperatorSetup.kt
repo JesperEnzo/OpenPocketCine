@@ -23,6 +23,7 @@ import com.opencapture.openpocketcine.diagnostics.DiagnosticCenter
 import com.opencapture.opencine.runtime.MonitorGlesUpscaler
 import com.opencapture.openpocketcine.lut.LUTPicker
 import com.opencapture.openpocketcine.settings.PanelCloseButton
+import com.opencapture.openpocketcine.settings.RcBindingPanel
 import com.opencapture.opencine.cameracontrols.MonitorTeleprompterDialog
 
 object SettingsHelpCopy : OperatorHelpCopy("OpenPocketCine") {
@@ -57,7 +58,11 @@ internal fun AppModel.operatorSetupState(): OperatorSetupState {
 }
 
 /** Pocket's copy, links, stores and pages, as on main. */
-internal fun operatorSetupApp(model: AppModel, onOpenTeleprompter: (() -> Unit)? = null) = OperatorSetupApp(
+internal fun operatorSetupApp(
+    model: AppModel,
+    onOpenTeleprompter: (() -> Unit)? = null,
+    onOpenRcBinding: (() -> Unit)? = null,
+) = OperatorSetupApp(
     wordmark = "OPENPOCKETCINE",
     help = SettingsHelpCopy,
     prefs = OperatorPrefs,
@@ -93,16 +98,25 @@ internal fun operatorSetupApp(model: AppModel, onOpenTeleprompter: (() -> Unit)?
     cameraPresets = model.cameraPresets,
     liveStream = { com.opencapture.opencine.appkitnative.liveStreamSettingsSource(model.liveStream?.coordinator) },
     teleprompter = onOpenTeleprompter,
+    rcBinding = onOpenRcBinding,
 )
 
 @Composable
 fun OperatorSetupScreen(model: AppModel, onClose: () -> Unit) {
     var teleprompterPresented by rememberSaveable { mutableStateOf(false) }
+    var bindingPresented by rememberSaveable { mutableStateOf(false) }
     CompositionLocalProvider(LocalMonitorGlass provides null) {
         com.opencapture.opencine.cameracontrols.OperatorSetupScreen(
             model, model.operatorSetupState(), remember(model) {
-                operatorSetupApp(model) { teleprompterPresented = true }
+                operatorSetupApp(
+                    model,
+                    onOpenTeleprompter = { teleprompterPresented = true },
+                    onOpenRcBinding = { bindingPresented = true },
+                )
             }, onClose)
+        if (bindingPresented) {
+            RcBindingPanel(model = model, onClose = { bindingPresented = false })
+        }
         if (teleprompterPresented) {
             MonitorTeleprompterDialog(model.teleprompter,
                 keepAwake = model.keepScreenAwake,

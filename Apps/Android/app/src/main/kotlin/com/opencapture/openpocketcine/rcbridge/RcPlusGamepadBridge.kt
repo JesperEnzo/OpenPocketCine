@@ -7,6 +7,7 @@ import com.opencapture.opencine.vocabulary.CamFov
 import com.opencapture.opencine.vocabulary.CameraCommands
 import com.opencapture.opencine.vocabulary.GamepadOperatorAction
 import com.opencapture.opencine.appkit.MonitorDisplayMode
+import com.opencapture.monitorui.MonitorAssistTool
 import com.opencapture.openpocketcine.AppModel
 import kotlin.math.abs
 import kotlin.math.max
@@ -148,6 +149,66 @@ class RcPlusGamepadBridge(private val model: AppModel) {
             RcPlusButton.BACK -> Unit
             else -> actionMap[button]?.let { action -> model.handleGamepadAction(action) }
         }
+    }
+
+    /**
+     * 执行一个用户绑定到自定义键（C1/C3）或肩键（L1…R3）的动作。
+     *
+     * 会话类动作复用既有拍照 / 录像通路与 [GamepadOperatorAction]；UI / 辅助工具类直接调模型层。
+     * 会话类在不可驱动（未连接 / 锁 / 浏览媒体 / 链路离线）时忽略；清屏、辅助工具、LUT 属监看 UI，
+     * 只要界面在前台即可执行。
+     */
+    fun dispatchAction(action: RcBindingAction) {
+        when (action) {
+            RcBindingAction.NONE -> Unit
+            RcBindingAction.DISP -> model.setDisplayMode(
+                model.currentDispMode == MonitorDisplayMode.LIVE
+            )
+            RcBindingAction.ASSIST_CYCLE -> cycleAssist()
+            RcBindingAction.LUT -> model.setBorrowedLut(!model.borrowedLutEnabled())
+            else -> {
+                if (!model.canDriveGimbalPad()) return
+                when (action) {
+                    RcBindingAction.RECORD -> handleRecord()
+                    RcBindingAction.PHOTO -> handlePhoto()
+                    RcBindingAction.RECENTER -> model.handleGamepadAction(GamepadOperatorAction.RECENTER)
+                    RcBindingAction.FLIP -> model.handleGamepadAction(GamepadOperatorAction.FLIP)
+                    RcBindingAction.CANCEL_TRACK -> model.cancelTracking()
+                    RcBindingAction.ZOOM_IN -> model.handleGamepadAction(GamepadOperatorAction.ZOOM_CHIP_IN)
+                    RcBindingAction.ZOOM_OUT -> model.handleGamepadAction(GamepadOperatorAction.ZOOM_CHIP_OUT)
+                    RcBindingAction.ISO_UP -> model.handleGamepadAction(GamepadOperatorAction.ISO_UP)
+                    RcBindingAction.ISO_DOWN -> model.handleGamepadAction(GamepadOperatorAction.ISO_DOWN)
+                    RcBindingAction.SHUTTER_OPEN -> model.handleGamepadAction(GamepadOperatorAction.SHUTTER_OPEN)
+                    RcBindingAction.SHUTTER_CLOSE -> model.handleGamepadAction(GamepadOperatorAction.SHUTTER_CLOSE)
+                    RcBindingAction.AF_TAP -> model.tapFocus(0.5f, 0.5f)
+                    else -> Unit
+                }
+            }
+        }
+    }
+
+    /**
+     * 辅助工具循环：在常用监看工具里按顺序切换——关掉当前开启的，打开下一个；全关则打开首个。
+     * 顺序参照监看最常用的几项，示波器 / 参考线类按需在后续扩充。
+     */
+    private fun cycleAssist() {
+        val cycleTools = listOf(
+            MonitorAssistTool.PEAK,
+            MonitorAssistTool.FALSE,
+            MonitorAssistTool.ZEBRA,
+            MonitorAssistTool.WAVE,
+            MonitorAssistTool.HISTO,
+            MonitorAssistTool.GRID,
+            MonitorAssistTool.GUIDES,
+            MonitorAssistTool.LEVEL,
+            MonitorAssistTool.MIRROR,
+        )
+        val onIndex = cycleTools.indexOfLast { model.assist.isOn(it) }
+        val next = cycleTools[(onIndex + 1) % cycleTools.size]
+        cycleTools.forEach { tool ->
+            if (tool != next && model.assist.isOn(tool)) model.assist.toggle(tool)
+        }
+        if (!model.assist.isOn(next)) model.assist.toggle(next)
     }
 
     /**

@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import com.opencapture.openpocketcine.AppModel
+import com.opencapture.openpocketcine.OperatorPrefs
 
 /**
  * RC Plus 读取层 → 桥接器的装配点（切法 1，最小闭环）。
@@ -25,7 +26,7 @@ class RcPlusControllerCoordinator(
 
     private var hidReader: RcPlusReader? = null
     private var protocolReader: RcProtocolClient? = null
-    private var lastButtonAt = mutableMapOf<RcPlusButton, Long>()
+    private var lastButtonAt = mutableMapOf<String, Long>()
 
     /** 返回键回调：由 Activity 注入返回分发；不进相机会话。 */
     var onBack: (() -> Unit)? = null
@@ -64,10 +65,30 @@ class RcPlusControllerCoordinator(
             return
         }
         val now = SystemClock.uptimeMillis()
-        val last = lastButtonAt[button] ?: 0L
+        val last = lastButtonAt[button.name] ?: 0L
         if (now - last < BUTTON_DEBOUNCE_MS) return
-        lastButtonAt[button] = now
+        lastButtonAt[button.name] = now
+        // 可绑定的自定义 / 肩键：按用户在设置里的绑定执行；其余固定映射键走桥接默认通路。
+        button.bindableKey?.let { key ->
+            bridge.dispatchAction(OperatorPrefs.rcBinding(context, key))
+            return
+        }
         bridge.press(button)
+    }
+
+    /**
+     * 肩键（L1…R3 = F1…F6）由 Activity 的 `KeyEvent` 直接派发，不走 HID / 协议流。
+     * 只在按下边沿（非重复）响应；识别到对应肩键即消费，返回 true。
+     */
+    fun dispatchKey(keyCode: Int, repeat: Boolean): Boolean {
+        val key = RcBindableKey.byKeyCode[keyCode] ?: return false
+        if (repeat) return true
+        val now = SystemClock.uptimeMillis()
+        val last = lastButtonAt[key.name] ?: 0L
+        if (now - last < BUTTON_DEBOUNCE_MS) return true
+        lastButtonAt[key.name] = now
+        bridge.dispatchAction(OperatorPrefs.rcBinding(context, key))
+        return true
     }
 
     /**

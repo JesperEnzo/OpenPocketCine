@@ -1,0 +1,189 @@
+package com.opencapture.openpocketcine.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import com.opencapture.monitorui.MonitorDesign
+import com.opencapture.openpocketcine.AppModel
+import com.opencapture.openpocketcine.OperatorPrefs
+import com.opencapture.openpocketcine.panelGlass
+import com.opencapture.openpocketcine.rcbridge.RcBindableKey
+import com.opencapture.openpocketcine.rcbridge.RcBindingAction
+
+/**
+ * RC Plus 自定义键（C1/C3）与六个肩键（L1…R3）的自由绑定面板。
+ *
+ * 绑定持久化在 [OperatorPrefs]；选择动作后由桥接层 [com.opencapture.openpocketcine.rcbridge.RcPlusGamepadBridge]
+ * 按绑定执行。固定映射（摇杆、变焦波轮、五维、拍照 / 录像、半按 AF、C2 清屏、返回）不在此列。
+ */
+@Composable
+fun RcBindingPanel(model: AppModel, onClose: () -> Unit) {
+    val context = LocalContext.current
+    var refreshTick by remember { mutableIntStateOf(0) }
+    var selectedKey by remember { mutableStateOf<RcBindableKey?>(null) }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MonitorDesign.background.copy(alpha = 0.72f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth(0.92f)
+                .fillMaxHeight(0.86f)
+                .panelGlass(RoundedCornerShape(MonitorDesign.CORNER_RADIUS_DP.dp))
+                .padding(16.dp),
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    "遥控器按键绑定",
+                    style = MonitorDesign.display(18f),
+                    color = MonitorDesign.text,
+                )
+                PanelCloseButton(onClose = onClose)
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "为 C1、C3 与 L1…R3 选择按下时触发的功能；未选择时使用出厂默认。",
+                style = MonitorDesign.text(13f),
+                color = MonitorDesign.muted,
+            )
+            Spacer(Modifier.height(12.dp))
+
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                RcBindableKey.entries.forEach { key ->
+                    @Suppress("UNUSED_EXPRESSION") refreshTick
+                    val action = OperatorPrefs.rcBinding(context, key)                    BindingRow(
+                        key = key,
+                        action = action,
+                        onClick = { selectedKey = key },
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                Text(
+                    "恢复出厂默认",
+                    style = MonitorDesign.text(14f),
+                    color = MonitorDesign.accent,
+                    modifier = Modifier
+                        .settingsClickable(Role.Button) {
+                            OperatorPrefs.resetRcBindings(context)
+                            refreshTick++
+                        }
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                )
+            }
+        }
+    }
+
+    selectedKey?.let { key ->
+        ActionChooser(
+            key = key,
+            onPick = { action ->
+                OperatorPrefs.setRcBinding(context, key, action)
+                selectedKey = null
+                refreshTick++
+            },
+            onDismiss = { selectedKey = null },
+        )
+    }
+}
+
+@Composable
+private fun BindingRow(key: RcBindableKey, action: RcBindingAction, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .panelGlass(RoundedCornerShape(MonitorDesign.CORNER_RADIUS_DP.dp))
+            .settingsClickable(Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(key.label, style = MonitorDesign.display(15f), color = MonitorDesign.text)
+            Text(
+                key.channelLabel(),
+                style = MonitorDesign.text(12f),
+                color = MonitorDesign.muted,
+            )
+        }
+        Text(action.label, style = MonitorDesign.text(15f), color = MonitorDesign.accent)
+    }
+}
+
+@Composable
+private fun ActionChooser(
+    key: RcBindableKey,
+    onPick: (RcBindingAction) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MonitorDesign.background.copy(alpha = 0.5f))
+            .settingsClickable(Role.Button, onClick = onDismiss),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            Modifier
+                .width(300.dp)
+                .panelGlass(RoundedCornerShape(MonitorDesign.CORNER_RADIUS_DP.dp))
+                .padding(16.dp),
+        ) {
+            Text(key.label, style = MonitorDesign.display(16f), color = MonitorDesign.text)
+            Spacer(Modifier.height(12.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                RcBindingAction.entries.forEach { action ->
+                    Text(
+                        action.label,
+                        style = MonitorDesign.text(15f),
+                        color = if (action == RcBindingAction.NONE) MonitorDesign.muted else MonitorDesign.text,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .settingsClickable(Role.Button) { onPick(action) }
+                            .padding(horizontal = 8.dp, vertical = 10.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun RcBindableKey.channelLabel(): String = when (this) {
+    RcBindableKey.C1, RcBindableKey.C3 -> "DJI 协议流自定义键"
+    else -> "肩键（标准按键）"
+}

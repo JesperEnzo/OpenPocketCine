@@ -185,6 +185,10 @@ open class MainActivity : ComponentActivity() {
 
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // RC Plus 肩键（F1…F6）走绑定动作；先于手柄驱动 / 遥控快门消费。
+        if (::rcBridge.isInitialized && event.action == KeyEvent.ACTION_DOWN) {
+            if (rcBridge.dispatchKey(event.keyCode, event.repeat)) return true
+        }
         if (::model.isInitialized && model.gimbalGamepad.onKey(event, model)) return true
         // Only an armed shutter (live view in front, opted in) consumes volume and media keys.
         if (::remoteShutter.isInitialized && remoteShutter.dispatchKeyEvent(event)) return true

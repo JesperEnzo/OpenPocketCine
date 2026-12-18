@@ -48,5 +48,13 @@ enum class RcPlusButton {
     PHOTO,         // 拍照键（非照片模式先切照片模式再抓拍；录制中忽略）→ Bridge.handlePhoto()
     AF_HALF,       // 拍照键半按 → 中心触发一次 AF（照片/视频界面均生效，不切模式、不抓拍）
     BACK,          // 返回键（UI 导航，不进会话）→ Coordinator.onBack
-    DISP,          // C2 预留：清屏/还原切换（协议流阶段接入；当前 HID 报告不含 C1–C3）
+    DISP,          // C2：清屏/还原切换（协议流 bit19）
+    C1,            // 自定义键 C1（协议流 bit18）→ 按用户绑定执行
+    C3,            // 自定义键 C3（协议流 bit20）→ 按用户绑定执行
+    L1,            // 左肩键 L1（KEYCODE_F1）→ 按用户绑定执行
+    L2,            // 左肩键 L2（KEYCODE_F2）→ 按用户绑定执行
+    L3,            // 左肩键 L3（KEYCODE_F3）→ 按用户绑定执行
+    R1,            // 右肩键 R1（KEYCODE_F4）→ 按用户绑定执行
+    R2,            // 右肩键 R2（KEYCODE_F5）→ 按用户绑定执行
+    R3,            // 右肩键 R3（KEYCODE_F6）→ 按用户绑定执行
 }

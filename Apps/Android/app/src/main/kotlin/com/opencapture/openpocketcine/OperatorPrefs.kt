@@ -4,6 +4,8 @@ import com.opencapture.opencine.appkit.MonitorTeleprompterModel
 import com.opencapture.opencine.cameracontrols.MonitorTeleprompterImport
 
 import com.opencapture.openpocketcine.diagnostics.AppDiagnostics
+import com.opencapture.openpocketcine.rcbridge.RcBindableKey
+import com.opencapture.openpocketcine.rcbridge.RcBindingAction
 import android.content.Context
 import androidx.core.content.edit
 import com.opencapture.opencine.cameracontrols.OperatorPreferenceStore
@@ -37,4 +39,26 @@ object OperatorPrefs : OperatorPreferenceStore(
 
     /** Saved exposure and white balance presets, in this preferences file. */
     fun cameraPresets(context: Context) = CameraSettingsPresetStore(prefs(context))
+
+    // ------------------------------------------------- RC Plus 自定义 / 肩键绑定 --
+
+    private val RC_BINDING_PREFIX = key("RcBinding.")
+
+    /** 读取某物理键的绑定动作；未自定义时返回出厂默认。 */
+    fun rcBinding(context: Context, key: RcBindableKey): RcBindingAction {
+        val raw = prefs(context).getString(RC_BINDING_PREFIX + key.name, null)
+        val stored = RcBindingAction.fromRaw(raw)
+        return if (raw == null) RcBindableKey.defaults[key] ?: RcBindingAction.NONE else stored
+    }
+
+    fun setRcBinding(context: Context, key: RcBindableKey, action: RcBindingAction) {
+        prefs(context).edit { putString(RC_BINDING_PREFIX + key.name, action.name) }
+    }
+
+    /** 恢复全部自定义 / 肩键为出厂默认绑定。 */
+    fun resetRcBindings(context: Context) {
+        prefs(context).edit {
+            RcBindableKey.entries.forEach { remove(RC_BINDING_PREFIX + it.name) }
+        }
+    }
 }

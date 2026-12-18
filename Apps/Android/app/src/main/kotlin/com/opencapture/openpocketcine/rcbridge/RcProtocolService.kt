@@ -374,8 +374,14 @@ abstract class RcProtocolService : Service() {
         private const val CLASS_LISTENER = "com.dji.protocol.IPackListener"
         private const val CLASS_PACK = "com.dji.protocol.Pack"
 
+        /** C1 自定义键位（bit18）；C2=19、C3=20。 */
+        const val BIT_C1 = 1 shl 18
+
         /** C2 自定义键位（bit19）；C1=18、C3=20。 */
         const val BIT_C2 = 1 shl 19
+
+        /** C3 自定义键位（bit20）；C1=18、C2=19。 */
+        const val BIT_C3 = 1 shl 20
 
         /** 拍照键半按第一行程（bit7）：半按段上报 0x80；全按段在此之上叠加 [BIT_FULL_PRESS]。 */
         const val BIT_HALF_PRESS = 1 shl 7
