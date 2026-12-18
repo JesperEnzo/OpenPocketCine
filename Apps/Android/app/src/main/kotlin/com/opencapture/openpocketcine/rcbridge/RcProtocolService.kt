@@ -192,16 +192,18 @@ abstract class RcProtocolService : Service() {
      */
     private fun tryExempt(prefix: String): Boolean {
         return try {
+            val classArrayType = arrayOf<Class<*>>().javaClass
+            val stringArrayType = arrayOf<String>().javaClass
             val forName = Class::class.java.getDeclaredMethod("forName", String::class.java)
             val getDeclaredMethod = Class::class.java.getDeclaredMethod(
-                "getDeclaredMethod", String::class.java, Array<Class<*>>::class.java)
+                "getDeclaredMethod", String::class.java, classArrayType)
 
             val runtime = forName.invoke(null, "dalvik.system.VMRuntime") as Class<*>
                 ?: return false
             val getRuntime = getDeclaredMethod.invoke(runtime, "getRuntime", arrayOf<Class<*>>()) as Method
             val instance = getRuntime.invoke(null)
             val exempt = getDeclaredMethod.invoke(runtime,
-                "setHiddenApiExemptions", arrayOf<Class<*>>(Array<String>::class.java)) as Method
+                "setHiddenApiExemptions", arrayOf<Class<*>>(stringArrayType)) as Method
             exempt.isAccessible = true
             exempt.invoke(instance, arrayOf(prefix))
             Log.i(TAG, "rc protocol: hidden API exempted ($prefix)")
@@ -477,7 +479,7 @@ abstract class RcProtocolService : Service() {
         var out: FileOutputStream? = null
         return try {
             val dex = File(cacheDir, "$name.$at.dex")
-            if (dex.isFile && dex.length() == length) return dex
+            if (dex.isFile && dex.length() == length.toLong()) return dex
             out = FileOutputStream(dex)
             out.write(section, at, length)
             out.close()
