@@ -1,0 +1,88 @@
+# Build the arm64 perf APK (release rules, debug-signed) with the RC Plus HID bridge.
+# Perf minifies/strips like release but keeps the debug signing config, so it can be
+# sideloaded directly and installs beside the Play/debug builds. Auto-runs on push to main.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  debug-apk:
+    name: Build perf APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Check out pinned OpenCine next to the repository
+        run: scripts/checkout-opencine.sh https://github.com/JesperEnzo
+      - name: Set up Android NDK 27
+        uses: nttld/setup-ndk@ed92fe6cadad69be94a966a7ee3271275e62f779 # v1.6.0
+        with:
+          ndk-version: r27c
+          link-to-sdk: true
+      - name: Install Swift Android SDK
+        run: ./scripts/ci-install-swift-android.sh
+      - name: Assemble perf APK
+        working-directory: Apps/Android
+        env:
+          SWIFT_ANDROID_SDK_ID: swift-6.3.3-RELEASE_android
+        run: |
+          set -uo pipefail
+          ./gradlew --console=plain assemblePerf 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
+          code=${PIPESTATUS[0]}
+          if [ "$code" -ne 0 ]; then
+            echo "### assemblePerf failed (exit $code)" >> "$GITHUB_STEP_SUMMARY"
+            tail -n 160 "$RUNNER_TEMP/gradle-build.log" >> "$GITHUB_STEP_SUMMARY"
+            exit "$code"
+          fi
+      - name: Persist build report on failure
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          mkdir -p ci
+          {
+            echo "# Perf build report — run ${{ github.run_id }}"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/gradle-build.log" 2>/dev/null || echo "no gradle log"
+            echo '```'
+          } > ci/build-report.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"
+          git add ci/build-report.md
+          git commit -m "ci: persist perf build report [ci skip]"
+          git push origin HEAD:main || echo "push skipped"
+      - name: Upload perf APK
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: openpocketcine-perf-apk
+          path: Apps/Android/app/build/outputs/apk/perf/**/*.apk
+          retention-days: 7
+          if-no-files-found: error
+      - name: Publish perf APK to prerelease (anonymous download)
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          APK="Apps/Android/app/build/outputs/apk/perf/app-perf.apk"
+          TAG="rc-plus-debug"
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" "$APK" \
+            --title "RC Plus HID APK (perf)" \
+            --prerelease \
+            --notes "Automated perf build from main; RC Plus HID bridge. release rules + debug signing. commit ${GITHUB_SHA:0:12}"
