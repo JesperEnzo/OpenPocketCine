@@ -56,6 +56,7 @@ abstract class RcProtocolService : Service() {
 
     private var lastBits = 0
     private var bitsKnown = false
+    private var lastHex = ""
 
     /** 本进程名，随每条消息回传，便于主进程侧识别是哪个 DJI 进程在应答。 */
     private val processName: String
@@ -319,21 +320,24 @@ abstract class RcProtocolService : Service() {
 
         val hex = bytes.take(PACKET_LEN).joinToString(" ") { "%02X".format(it) }
         val sink = sink ?: return
-        if (bitsKnown && bits == lastBits) {
-            Log.i(TAG, "rc protocol: packet unchanged bits=0x${bits.toString(16)} [$hex]")
-            return
-        }
+        val bitsChanged = !bitsKnown || bits != lastBits
+        // 全量 17 字节判变化：后半段（轴/滚轮通道）变化也打日志，但不回传按键消息。
+        if (bitsKnown && !bitsChanged && hex == lastHex) return
 
         val bundle = Bundle().apply { putString(KEY_PROCESS, processName) }
         if (!bitsKnown) {
             bundle.putBoolean(KEY_INITIAL, true)
             bitsKnown = true
             Log.i(TAG, "rc protocol: first packet bits=0x${bits.toString(16)} [$hex]")
-        } else {
+        } else if (bitsChanged) {
             Log.i(TAG, "rc protocol: packet changed bits=0x${bits.toString(16)} [$hex]")
+        } else {
+            Log.i(TAG, "rc protocol: packet tail bits=0x${bits.toString(16)} [$hex]")
         }
         lastBits = bits
+        lastHex = hex
 
+        if (!bitsChanged) return
         val message = Message.obtain(null, MSG_BUTTONS, bits, 0)
         message.data = bundle
         try {
