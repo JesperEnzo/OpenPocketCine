@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.util.Log
 import com.opencapture.opencine.vocabulary.CamFov
 import com.opencapture.opencine.vocabulary.CameraCommands
 import com.opencapture.opencine.vocabulary.GamepadOperatorAction
@@ -42,9 +41,6 @@ class RcPlusGamepadBridge(private val model: AppModel, private val context: Cont
 
     /** 摇杆当前是否处于推杆状态，避免回中后重复下发 endGimbalStick。 */
     private var stickActive = false
-
-    /** 诊断日志限频时间戳。 */
-    private var lastDiagAt = 0L
 
     // ---- 连续变焦泵（复刻上游 GimbalGamepadDriver） -----------------------------
 
@@ -116,11 +112,6 @@ class RcPlusGamepadBridge(private val model: AppModel, private val context: Cont
             abs(state.axisValue(panAxis)) < DEADZONE_EPSILON &&
                 abs(state.axisValue(tiltAxis)) < DEADZONE_EPSILON
 
-        val nowDiag = SystemClock.elapsedRealtime()
-        if (nowDiag - lastDiagAt > 300) {
-            lastDiagAt = nowDiag
-            Log.i("RcStickMap", "pan=${panAxis.name} raw=$panRaw inv=$panInv | tilt=${tiltAxis.name} raw=$tiltRaw inv=$tiltInv centered=$stickCentered")
-        }
         if (stickCentered) {
             if (stickActive) {
                 stickActive = false
