@@ -140,8 +140,11 @@ class RcProtocolClient(private val context: Context) :
             val pressed = bits and lastBits.inv()
             lastBits = bits
             val c2Hit = (pressed and RcProtocolService.BIT_C2) != 0
-            val halfHit = (pressed and RcProtocolService.BIT_HALF_PRESS) != 0
-            Log.i(TAG, "rc protocol: client bits=0x${bits.toString(16)} pressed=0x${pressed.toString(16)} c2Hit=$c2Hit halfHit=$halfHit")
+            val fullPress = (pressed and RcProtocolService.BIT_FULL_PRESS) != 0
+            // 半按边沿：新出现 bit7 且此刻不在全按段（直按到底跳过中间态时不误触发 AF）。
+            val halfHit = (pressed and RcProtocolService.BIT_HALF_PRESS) != 0 &&
+                (bits and RcProtocolService.BIT_FULL_PRESS) == 0
+            Log.i(TAG, "rc protocol: client bits=0x${bits.toString(16)} pressed=0x${pressed.toString(16)} c2Hit=$c2Hit fullPress=$fullPress halfHit=$halfHit")
             if (c2Hit) {
                 onButton?.invoke(RcPlusButton.DISP)
             }

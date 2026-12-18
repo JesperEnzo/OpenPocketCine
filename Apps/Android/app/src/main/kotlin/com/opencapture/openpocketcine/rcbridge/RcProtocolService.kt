@@ -377,8 +377,11 @@ abstract class RcProtocolService : Service() {
         /** C2 自定义键位（bit19）；C1=18、C3=20。 */
         const val BIT_C2 = 1 shl 19
 
-        /** 拍照键半按对焦位（bit6）；全按抓拍为 bit7。 */
-        const val BIT_HALF_PRESS = 1 shl 6
+        /** 拍照键半按第一行程（bit7）：半按段上报 0x80；全按段在此之上叠加 [BIT_FULL_PRESS]。 */
+        const val BIT_HALF_PRESS = 1 shl 7
+
+        /** 拍照键全按叠加位（bit6）：压到底时与 0x80 叠加成 0xc0；抓拍由 HID 0x08 通路负责。 */
+        const val BIT_FULL_PRESS = 1 shl 6
     }
 }
 

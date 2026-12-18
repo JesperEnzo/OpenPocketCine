@@ -290,9 +290,6 @@ class RcPlusHidReader(
                 onButton?.invoke(RcPlusButton.BACK)
             if (((wasFirst xor first) and PHOTO_BIT) != 0 && (first and PHOTO_BIT) != 0)
                 onButton?.invoke(RcPlusButton.PHOTO)
-            // 半按对焦（0x40）：按下边沿触发一次中心 AF，与全按抓拍互不干扰。
-            if (((wasFirst xor first) and HALF_PRESS_BIT) != 0 && (first and HALF_PRESS_BIT) != 0)
-                onButton?.invoke(RcPlusButton.AF_HALF)
         }
 
         // 五维方向 → 映射到已有动作（上下=ISO，左右=快门；中心=回中）。
@@ -364,15 +361,14 @@ class RcPlusHidReader(
         const val ROUND_BIT = 0x01
         const val BACK_BIT = 0x02
         const val PHOTO_BIT = 0x08
-        const val HALF_PRESS_BIT = 0x40
         const val FIVE_UP = 0x01
         const val FIVE_DOWN = 0x02
         const val FIVE_LEFT = 0x04
         const val FIVE_RIGHT = 0x08
         const val FIVE_CENTRE = 0x10
 
-        /** 未解码按键位掩码：byte16 高 4 位去掉已解码的半按位 0x40、byte17 高 3 位（C1–C3/三段开关等诊断位）。 */
-        const val UNDECODED_FIRST = 0xB0
+        /** 未解码按键位掩码：byte16 高 4 位、byte17 高 3 位不在已解码按键内。C1–C3、三段开关等诊断位。 */
+        const val UNDECODED_FIRST = 0xF0
         const val UNDECODED_SECOND = 0x60
 
         const val SILENT_LIMIT = 4000L
